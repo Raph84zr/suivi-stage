@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi Stage</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Suivi Stage">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<style>
+:root{
+  --bg:#f7f5f2; --card:#fff; --ink:#1f2330; --muted:#7a7f8c; --line:#ebe7e1; --accent:#4f6bed;
+  --s-env:#5b7fb0; --s-att:#c28a2c; --s-rel:#d9733f; --s-ent:#8a63d2; --s-acc:#2f9e6b; --s-ref:#d0575b;
+  /* tuiles : fond pastel / encre */
+  --t-sky:#e3eefc; --t-sky-i:#2f6fd0; --t-lav:#ece6fb; --t-lav-i:#7451c9; --t-mint:#dff4ea; --t-mint-i:#23885a;
+  --t-peach:#fde8dc; --t-peach-i:#c8612e; --t-butter:#fbf1d3; --t-butter-i:#a77b12; --t-rose:#fbe3e8; --t-rose-i:#c2456a;
+  --safe-b:env(safe-area-inset-bottom); --safe-t:env(safe-area-inset-top);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121318; --card:#1b1d24; --ink:#eef0f5; --muted:#979cab; --line:#2a2d36; --accent:#8ea2ff;
+  --s-env:#9bb4dd; --s-att:#e8b45c; --s-rel:#f19a6c; --s-ent:#b69cf2; --s-acc:#6fd3a2; --s-ref:#f08a8e;
+  --t-sky:#1d2a3d; --t-sky-i:#8fb8f5; --t-lav:#2a2340; --t-lav-i:#c1aaf5; --t-mint:#18322a; --t-mint-i:#7fdcae;
+  --t-peach:#3a261c; --t-peach-i:#f4a77c; --t-butter:#352d17; --t-butter-i:#ecc865; --t-rose:#3a1f28; --t-rose-i:#f39bb6;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--safe-t) + 10px) 16px 8px}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:28px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.icon-btn{border:0;background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}
+.icon-btn svg{width:18px;height:18px}
+.spin svg{animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.search{margin-top:10px;width:100%;border:0;border-radius:10px;padding:9px 12px;background:var(--card);color:var(--ink);font-size:15px;box-shadow:0 0 0 1px var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:6px 11px;font-size:13px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.chip.on{background:var(--accent);color:#fff;box-shadow:none}
+main{padding:0 14px calc(90px + var(--safe-b))}
+.hello{font-size:15px;color:var(--muted);margin:0 2px 12px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{aspect-ratio:1/.86;min-width:0;width:100%;border:0;border-radius:24px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--bg-t);color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s ease}
+.tile:active{transform:scale(.96)}
+.tile .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--fg-t) 16%,transparent);color:var(--fg-t)}
+.tile .ic svg{width:22px;height:22px}
+.tile .n{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--fg-t);font-variant-numeric:tabular-nums}
+.tile .l{font-size:15px;font-weight:600;margin-top:6px}
+.tile .txt{display:block;min-width:0;width:100%}.tile .s{font-size:12.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{border:0;background:none;color:var(--accent);font-size:15px;padding:0;margin:0 0 6px;display:flex;align-items:center;gap:2px}
+.mini{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.mini:first-child{border-top:0}
+.mini .ent{flex:1}
+.table{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.table{border-radius:18px}.thead,.row{display:grid;grid-template-columns:1fr 74px 104px;gap:8px;align-items:center;padding:10px 12px}
+.thead{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ent{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep{grid-column:1/-1;font-size:12.5px;color:var(--ink);opacity:.85;margin-top:-4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.date{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pill{justify-self:end;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.count{font-size:13px;color:var(--muted);margin:14px 4px 8px}
+.empty{text-align:center;color:var(--muted);padding:40px 20px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.kpi{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 0 0 1px var(--line)}
+.kpi b{display:block;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 0 0 1px var(--line)}
+.card h3{margin:0 0 10px;font-size:15px}
+.bar{display:grid;grid-template-columns:118px 1fr 28px;align-items:center;gap:8px;font-size:13px;margin:7px 0}
+.track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.fill{height:100%;border-radius:4px;background:var(--c)}
+.todo{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.todo:first-of-type{border-top:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:6px;flex:none}
+.notif{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:8px;box-shadow:0 0 0 1px var(--line)}
+.notif .t{font-weight:600}.notif .d{font-size:12px;color:var(--muted)}
+.notif p{margin:4px 0 0;font-size:14px;white-space:pre-wrap}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--safe-b));z-index:6}
+nav button{border:0;background:none;color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent)}
+.badge{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--s-ref);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 5px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:18px 18px 0 0;max-height:86vh;overflow:auto;padding:8px 18px calc(24px + var(--safe-b));transform:translateY(100%);transition:transform .25s ease}
+.sheet{visibility:hidden}.sheet.open{transform:none;visibility:visible}.sheet-bg.open{display:block}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.sheet h2{margin:0 0 4px;font-size:21px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:14px 0;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.hist{border-left:2px solid var(--line);margin:8px 0 0 4px;padding-left:12px}
+.hist div{font-size:13.5px;margin-bottom:10px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:600;background:var(--accent);color:#fff;margin-top:10px;text-align:center;text-decoration:none}
+.btn.sec{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input.f{width:100%;border:0;border-radius:10px;padding:11px 12px;font-size:15px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.err{background:color-mix(in srgb,var(--s-ref) 12%,transparent);color:var(--s-ref);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1 id="title">Cold mails</h1><div class="sub" id="sub">—</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn" id="refresh" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button class="icon-btn" id="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </div>
+  <div id="tools">
+    <input class="search" id="q" type="search" placeholder="Rechercher une entreprise, une ville…">
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<main id="main"></main>
+
+<nav>
+  <button data-v="accueil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/></svg>Accueil</button>
+  <button data-v="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Cold mails</button>
+  <button data-v="manuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Mes offres</button>
+  <button data-v="alertes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Alertes<span class="badge" id="badge" hidden></span></button>
+</nav>
+
+<div class="sheet-bg" id="bg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+
+<script>
+const STATUTS = [
+  ['Candidature envoyée','--s-env','Envoyée'],
+  ['En attente','--s-att','En attente'],
+  ['Relance','--s-rel','Relance'],
+  ['Entretien planifié','--s-ent','Entretien'],
+  ['Candidature acceptée','--s-acc','Acceptée'],
+  ['Candidature refusée','--s-ref','Refusée'],
+];
+const ST = Object.fromEntries(STATUTS.map(s=>[s[0],{c:`var(${s[1]})`,court:s[2]}]));
+const TITRES = {accueil:'Suivi Stage', agent:'Cold mails', manuel:'Mes candidatures', synthese:'Statistiques', alertes:'Alertes'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+};
+let cfg = Object.assign({url:'', code:'', onesignal:''}, window.SUIVI_CONFIG || {}, store.get('cfg', {}));
+let data = store.get('data', null);
+let vue = 'accueil', filtre = 'Tous', recherche = '', erreur = '';
+
+// --- helpers données ---
+function parseDate(s){ const m = String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(!m) return null; const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, m[2]-1, m[1]); }
+function court(s){ const d = parseDate(s); return d ? d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}).replace('.','') : (s||'—'); }
+function segments(notes){ return String(notes||'').split('|').map(s=>s.trim()).filter(Boolean); }
+function derniereReponse(c){
+  const segs = segments(c.notes).filter(s => /^(R[ée]ponse du|\d{2}\/\d{2}\/\d{4}\s*:)/i.test(s));
+  return segs.length ? segs[segs.length-1] : '';
+}
+function email(c){ const m = String(c.contact||'').match(/[\w.+-]+@[\w-]+\.[\w.-]+/); return m ? m[0] : ''; }
+function lignes(src){ return (data?.candidatures||[]).filter(c => src==='agent' ? c.source==='Agent Claude' : c.source!=='Agent Claude'); }
+
+// --- rendu ---
+function render(){
+  $('#title').textContent = TITRES[vue];
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===vue || (vue==='synthese' && b.dataset.v==='accueil')));
+  $('#tools').style.display = (vue==='agent'||vue==='manuel') ? '' : 'none';
+  $('#sub').textContent = data?.maj ? 'Mis à jour le ' + data.maj : (cfg.url ? 'Pas encore chargé' : 'À configurer');
+  const nonLues = (data?.notifications||[]).length - store.get('lues', 0);
+  const b = $('#badge'); b.hidden = !(nonLues > 0); b.textContent = nonLues;
+  const main = $('#main');
+  let h = erreur ? `<div class="err">${esc(erreur)}</div>` : '';
+  if(!cfg.url || !cfg.code){ main.innerHTML = h + configHTML(true); bindConfig(); return; }
+  if(!data){ main.innerHTML = h + '<div class="empty">Chargement…</div>'; return; }
+  if(vue==='agent'||vue==='manuel') h += listeHTML(vue);
+  else if(vue==='accueil') h += accueilHTML();
+  else if(vue==='synthese') h += `<button class="back" onclick="aller('accueil')">‹ Accueil</button>` + syntheseHTML();
+  else h += alertesHTML();
+  main.innerHTML = h;
+  main.querySelectorAll('.row').forEach(r => r.onclick = () => detail(+r.dataset.l));
+  main.querySelectorAll('.tile').forEach(t => t.onclick = () => tuile(t.dataset.t));
+}
+
+function renderChips(){
+  const src = lignes(vue);
+  const opts = ['Tous', ...STATUTS.map(s=>s[0]).filter(s => src.some(c=>c.statut===s))];
+  if(!opts.includes(filtre)) filtre = 'Tous';
+  $('#chips').innerHTML = opts.map(o => {
+    const n = o==='Tous' ? src.length : src.filter(c=>c.statut===o).length;
+    return `<button class="chip ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(o==='Tous'?'Tous':ST[o].court)} · ${n}</button>`;
+  }).join('');
+  $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtre = c.dataset.f; renderChips(); render(); });
+}
+
+function listeHTML(src){
+  const q = recherche.toLowerCase();
+  let rows = lignes(src).filter(c => (filtre==='Tous'||c.statut===filtre) &&
+    (!q || [c.entreprise,c.ville,c.poste,c.contact,c.notes].join(' ').toLowerCase().includes(q)));
+  rows.sort((a,b) => (parseDate(b.date)||0) - (parseDate(a.date)||0));
+  if(!rows.length) return `<div class="empty">Aucune candidature${filtre!=='Tous'||q?' pour ce filtre':''}.</div>`;
+  const body = rows.map(c => {
+    const st = ST[c.statut] || {c:'var(--muted)', court:c.statut||'—'};
+    const rep = derniereReponse(c);
+    const sous = src==='agent' ? (c.ville||'') : [c.poste, c.ville].filter(Boolean).join(' · ');
+    return `<div class="row" data-l="${c.ligne}">
+      <div style="min-width:0"><div class="ent">${esc(c.entreprise)}</div><div class="meta">${esc(sous)}</div></div>
+      <div class="date">${esc(court(c.date))}</div>
+      <span class="pill" style="--c:${st.c}">${esc(st.court)}</span>
+      ${rep ? `<div class="rep">${esc(rep)}</div>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="count">${rows.length} candidature${rows.length>1?'s':''}</div>
+    <div class="table"><div class="thead"><span>Entreprise</span><span>Date</span><span style="text-align:right">Statut</span></div>${body}</div>`;
+}
+
+function syntheseHTML(){
+  const all = data.candidatures, ag = lignes('agent'), ma = lignes('manuel');
+  const n = s => all.filter(c=>c.statut===s).length;
+  const enCours = n('Candidature envoyée') + n('En attente') + n('Relance');
+  const retours = n('Entretien planifié') + n('Candidature acceptée') + n('Candidature refusée');
+  const taux = all.length ? Math.round(retours*100/all.length) : 0;
+  const repAgent = ag.filter(c => c.statut!=='Candidature envoyée').length;
+  let h = `<div class="kpis">
+    <div class="kpi"><b>${all.length}</b><span>Candidatures</span></div>
+    <div class="kpi"><b>${enCours}</b><span>En cours</span></div>
+    <div class="kpi"><b style="color:var(--s-ent)">${n('Entretien planifié')}</b><span>Entretiens</span></div>
+    <div class="kpi"><b style="color:var(--s-acc)">${n('Candidature acceptée')}</b><span>Acceptées</span></div>
+    <div class="kpi"><b style="color:var(--s-ref)">${n('Candidature refusée')}</b><span>Refusées</span></div>
+    <div class="kpi"><b>${taux}%</b><span>Taux de retour</span></div>
+  </div>`;
+  const max = Math.max(1, ...STATUTS.map(s=>n(s[0])));
+  h += `<div class="card"><h3>Par statut</h3>${STATUTS.map(s => `<div class="bar"><span>${s[2]}</span><div class="track"><div class="fill" style="--c:var(${s[1]});width:${n(s[0])*100/max}%"></div></div><b style="text-align:right">${n(s[0])}</b></div>`).join('')}</div>`;
+  h += `<div class="card"><h3>Par source</h3>
+    <div class="bar"><span>Cold mails agent</span><div class="track"><div class="fill" style="--c:var(--accent);width:${ag.length*100/Math.max(1,all.length)}%"></div></div><b style="text-align:right">${ag.length}</b></div>
+    <div class="bar"><span>Mes candidatures</span><div class="track"><div class="fill" style="--c:var(--s-env);width:${ma.length*100/Math.max(1,all.length)}%"></div></div><b style="text-align:right">${ma.length}</b></div>
+    <div class="hint">Cold mails : ${repAgent} réponse${repAgent>1?'s':''} sur ${ag.length} envois.</div></div>`;
+  return h;
+}
+
+function todos(){
+  const all = data.candidatures, todo = [];
+  all.filter(c=>c.statut==='Entretien planifié').forEach(c => todo.push({c:'var(--s-ent)', t:`Entretien ${c.entreprise}${c.dateEntretien?' — '+c.dateEntretien:''}`, l:c.ligne}));
+  const j14 = Date.now() - 14*864e5;
+  all.filter(c=>c.statut==='Candidature envoyée' && parseDate(c.date) && parseDate(c.date) < j14 && !derniereReponse(c))
+     .forEach(c => todo.push({c:'var(--s-rel)', t:`Relancer ${c.entreprise} (sans réponse depuis le ${c.date})`, l:c.ligne}));
+  all.filter(c=>/invalide|sans nouvelle adresse/i.test(c.notes)).forEach(c => todo.push({c:'var(--s-ref)', t:`Adresse invalide : ${c.entreprise} — à décider`, l:c.ligne}));
+  return todo;
+}
+
+const IC = {
+  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+};
+function tileHTML(id, tone, icon, n, label, sub){
+  return `<button class="tile" data-t="${id}" style="--bg-t:var(--t-${tone});--fg-t:var(--t-${tone}-i)">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[icon]}</svg></span>
+    <span class="txt"><span class="n">${n}</span><span class="l" style="display:block">${esc(label)}</span><span class="s" style="display:block">${esc(sub)}</span></span>
+  </button>`;
+}
+function accueilHTML(){
+  const all = data.candidatures, ag = lignes('agent'), ma = lignes('manuel');
+  const repAg = ag.filter(c => c.statut!=='Candidature envoyée').length;
+  const ent = all.filter(c=>c.statut==='Entretien planifié');
+  const retours = all.filter(c=>['Entretien planifié','Candidature acceptée','Candidature refusée'].includes(c.statut)).length;
+  const taux = all.length ? Math.round(retours*100/all.length) : 0;
+  const ns = data.notifications||[], nonLues = Math.max(0, ns.length - store.get('lues',0));
+  const td = todos();
+  const h = new Date().getHours();
+  const salut = h < 18 ? 'Bonjour Raphael' : 'Bonsoir Raphael';
+  const enCoursMa = ma.filter(c=>['Candidature envoyée','En attente','Relance'].includes(c.statut)).length;
+  return `<div class="hello">${salut} 👋</div><div class="tiles">
+    ${tileHTML('agent','sky','send', ag.length, 'Cold mails', repAg ? `${repAg} réponse${repAg>1?'s':''} reçue${repAg>1?'s':''}` : 'Aucune réponse')}
+    ${tileHTML('manuel','lav','bag', ma.length, 'Mes offres', `${enCoursMa} en cours`)}
+    ${tileHTML('entretiens','mint','cal', ent.length, 'Entretiens', ent.length ? ent[0].entreprise : 'Aucun pour l\'instant')}
+    ${tileHTML('todo','peach','check', td.length, 'À faire', td.length ? td[0].t : 'Rien d\'urgent')}
+    ${tileHTML('stats','butter','chart', taux+'%', 'Taux de retour', `${retours} retour${retours>1?'s':''} sur ${all.length}`)}
+    ${tileHTML('alertes','rose','bell', nonLues || ns.length, nonLues ? 'Nouvelles alertes' : 'Alertes', ns[0] ? ns[0].titre : 'Rien de neuf')}
+  </div>`;
+}
+function tuile(id){
+  if(id==='agent'||id==='manuel'||id==='alertes') return aller(id);
+  if(id==='stats') return aller('synthese');
+  let titre, items;
+  if(id==='entretiens'){
+    titre = 'Entretiens';
+    items = data.candidatures.filter(c=>c.statut==='Entretien planifié').map(c=>({c:'var(--s-ent)', t:c.entreprise + (c.dateEntretien?' — '+c.dateEntretien:''), l:c.ligne}));
+  } else { titre = 'À faire'; items = todos(); }
+  $('#sheetBody').innerHTML = `<h2>${titre}</h2><div style="margin-top:10px">${items.length ? items.map(x=>`<div class="mini" data-l="${x.l}"><span class="dot" style="--c:${x.c};margin-top:0"></span><span class="ent" style="font-weight:500;white-space:normal">${esc(x.t)}</span><span style="color:var(--muted)">›</span></div>`).join('') : '<div class="hint">Rien pour le moment.</div>'}</div><button class="btn" onclick="fermer()">Fermer</button>`;
+  $('#sheetBody').querySelectorAll('.mini').forEach(m => m.onclick = () => detail(+m.dataset.l));
+  ouvrir();
+}
+
+function alertesHTML(){
+  const ns = data.notifications||[];
+  store.set('lues', ns.length);
+  setTimeout(()=>{ $('#badge').hidden = true; }, 0);
+  if(!ns.length) return '<div class="empty">Aucune alerte pour l\'instant.<br>L\'agent en ajoutera ici à chaque nouvelle réponse.</div>';
+  return ns.map(n => `<div class="notif"><div class="t">${esc(n.titre)}</div><div class="d">${esc(n.date)}${n.entreprise?' · '+esc(n.entreprise):''}</div><p>${esc(n.message)}</p></div>`).join('');
+}
+
+function detail(ligne){
+  const c = data.candidatures.find(x=>x.ligne===ligne); if(!c) return;
+  const st = ST[c.statut] || {c:'var(--muted)', court:c.statut};
+  const kv = [['Statut', `<span class="pill" style="--c:${st.c}">${esc(c.statut||'—')}</span>`],
+    ['Poste', esc(c.poste)], ['Ville', esc(c.ville)], ['Candidature', esc(c.date)],
+    ['Documents', esc(c.documents)], ['Entretien', esc([c.entretien, c.dateEntretien].filter(Boolean).join(' — '))],
+    ['Relance', esc(c.relance)], ['Contact', esc(c.contact)], ['Envoyé par', esc(c.source)]]
+    .filter(x => x[1] && x[1] !== '<span class="pill" style="--c:undefined">—</span>');
+  const segs = segments(c.notes);
+  const mail = email(c);
+  $('#sheetBody').innerHTML = `<h2>${esc(c.entreprise)}</h2>
+    <dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    ${segs.length ? `<h3 style="margin:16px 0 6px;font-size:15px">Historique</h3><div class="hist">${segs.map(s=>`<div>${esc(s)}</div>`).join('')}</div>` : ''}
+    ${c.lien ? `<a class="btn sec" href="${esc(c.lien)}" target="_blank" rel="noopener">Voir l'annonce</a>` : ''}
+    ${mail ? `<a class="btn sec" href="mailto:${esc(mail)}">Écrire à ${esc(mail)}</a>` : ''}
+    <button class="btn" onclick="fermer()">Fermer</button>`;
+  ouvrir();
+}
+
+function configHTML(premier){
+  return `<div class="card">
+    <h3>${premier ? 'Bienvenue 👋' : 'Réglages'}</h3>
+    ${premier ? '<div class="hint">Colle les 3 infos données par Claude. Elles restent sur ce téléphone.</div>' : ''}
+    <label>Adresse du script (finit par /exec)</label><input class="f" id="c-url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off">
+    <label>Code secret</label><input class="f" id="c-code" value="${esc(cfg.code)}" autocapitalize="off" autocorrect="off">
+    <label>OneSignal App ID</label><input class="f" id="c-os" value="${esc(cfg.onesignal)}" autocapitalize="off" autocorrect="off">
+    <button class="btn" id="c-save">Enregistrer</button>
+    <button class="btn sec" id="c-push">Activer les notifications</button>
+    <div class="hint" id="c-state"></div>
+  </div>`;
+}
+function bindConfig(){
+  $('#c-save').onclick = () => {
+    cfg = {url:$('#c-url').value.trim(), code:$('#c-code').value.trim(), onesignal:$('#c-os').value.trim()};
+    store.set('cfg', cfg); fermer(); initPush(); charger();
+  };
+  $('#c-push').onclick = activerPush;
+  etatPush();
+}
+
+// --- feuille ---
+function ouvrir(){ $('#sheet').classList.add('open'); $('#bg').classList.add('open'); }
+function fermer(){ $('#sheet').classList.remove('open'); $('#bg').classList.remove('open'); }
+$('#bg').onclick = fermer;
+
+// --- données ---
+async function charger(){
+  if(!cfg.url || !cfg.code){ render(); return; }
+  $('#refresh').classList.add('spin');
+  try{
+    const r = await fetch(cfg.url + (cfg.url.includes('?')?'&':'?') + 'code=' + encodeURIComponent(cfg.code) + '&t=' + Date.now());
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.erreur || 'Réponse invalide');
+    data = j; store.set('data', j); erreur = '';
+  }catch(e){
+    erreur = (data ? 'Hors ligne — dernières données affichées. ' : 'Impossible de charger : ') + e.message;
+  }
+  $('#refresh').classList.remove('spin');
+  renderChips(); render();
+}
+
+// --- notifications (OneSignal) ---
+let osPret = false;
+function initPush(){
+  if(!cfg.onesignal || osPret) return;
+  const base = location.pathname.replace(/[^/]*$/, '');
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async OneSignal => {
+    try{
+      await OneSignal.init({ appId: cfg.onesignal,
+        serviceWorkerPath: base.slice(1) + 'OneSignalSDKWorker.js',
+        serviceWorkerParam: { scope: base } });
+      osPret = true; etatPush();
+      OneSignal.Notifications.addEventListener('foregroundWillDisplay', () => charger());
+    }catch(e){ console.warn(e); }
+  });
+}
+async function activerPush(){
+  const s = $('#c-state');
+  if(!navigator.standalone && !matchMedia('(display-mode: standalone)').matches){
+    s.textContent = 'Ouvre d\'abord l\'app depuis l\'icône de l\'écran d\'accueil (Safari → Partager → Sur l\'écran d\'accueil).'; return;
+  }
+  if(!cfg.onesignal){ s.textContent = 'Renseigne d\'abord l\'App ID OneSignal puis Enregistrer.'; return; }
+  initPush();
+  window.OneSignalDeferred.push(async OneSignal => {
+    try{ await OneSignal.Notifications.requestPermission(); }catch(e){ s.textContent = 'Erreur : ' + e.message; }
+    etatPush();
+  });
+}
+function etatPush(){
+  const s = $('#c-state'); if(!s) return;
+  const p = ('Notification' in window) ? Notification.permission : 'indisponible';
+  s.textContent = p==='granted' ? '🔔 Notifications activées.' : p==='denied' ? 'Notifications refusées : Réglages iPhone → Notifications → Suivi Stage.' : '';
+}
+
+// --- navigation ---
+function aller(v){ vue = v; filtre='Tous'; renderChips(); render(); scrollTo(0,0); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => aller(b.dataset.v));
+$('#q').oninput = e => { recherche = e.target.value; render(); };
+$('#refresh').onclick = charger;
+$('#settings').onclick = () => { $('#sheetBody').innerHTML = configHTML(false); bindConfig(); ouvrir(); };
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') charger(); });
+
+renderChips(); render(); initPush(); charger();
+</script>
+</body>
+</html>

@@ -53,6 +53,16 @@ main{padding:0 14px calc(90px + var(--safe-b))}
 .tile .n{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--fg-t);font-variant-numeric:tabular-nums}
 .tile .l{font-size:15px;font-weight:600;margin-top:6px}
 .tile .txt{display:block;min-width:0;width:100%}.tile .s{font-size:12.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olist{display:flex;flex-direction:column;gap:10px}
+.orow{background:var(--card);border-radius:18px;padding:13px 14px;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.orow:active{transform:scale(.985)}
+.otop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.otitle{font-weight:600;font-size:15px;line-height:1.3}
+.dotnew{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:6px}
+.otags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:11.5px;padding:3px 8px;border-radius:999px;background:var(--t-butter);color:var(--t-butter-i);font-weight:600}
+.tag.light{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);font-weight:500}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.acts .btn{font-size:13.5px;padding:12px 6px}
 .back{border:0;background:none;color:var(--accent);font-size:15px;padding:0;margin:0 0 6px;display:flex;align-items:center;gap:2px}
 .mini{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
 .mini:first-child{border-top:0}
@@ -85,7 +95,7 @@ main{padding:0 14px calc(90px + var(--safe-b))}
 .notif{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:8px;box-shadow:0 0 0 1px var(--line)}
 .notif .t{font-weight:600}.notif .d{font-size:12px;color:var(--muted)}
 .notif p{margin:4px 0 0;font-size:14px;white-space:pre-wrap}
-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--safe-b));z-index:6}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--safe-b));z-index:6}
 nav button{border:0;background:none;color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--accent)}
@@ -125,8 +135,9 @@ input.f{width:100%;border:0;border-radius:10px;padding:11px 12px;font-size:15px;
 
 <nav>
   <button data-v="accueil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/></svg>Accueil</button>
+  <button data-v="offres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Offres<span class="badge" id="badgeOffres" hidden></span></button>
   <button data-v="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Cold mails</button>
-  <button data-v="manuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Mes offres</button>
+  <button data-v="manuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Candidatures</button>
   <button data-v="alertes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Alertes<span class="badge" id="badge" hidden></span></button>
 </nav>
 
@@ -143,7 +154,7 @@ const STATUTS = [
   ['Candidature refusée','--s-ref','Refusée'],
 ];
 const ST = Object.fromEntries(STATUTS.map(s=>[s[0],{c:`var(${s[1]})`,court:s[2]}]));
-const TITRES = {accueil:'Suivi Stage', agent:'Cold mails', manuel:'Mes candidatures', synthese:'Statistiques', alertes:'Alertes'};
+const TITRES = {accueil:'Suivi Stage', offres:'Offres de stage', agent:'Cold mails', manuel:'Mes candidatures', synthese:'Statistiques', alertes:'Alertes'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -170,24 +181,38 @@ function lignes(src){ return (data?.candidatures||[]).filter(c => src==='agent' 
 function render(){
   $('#title').textContent = TITRES[vue];
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===vue || (vue==='synthese' && b.dataset.v==='accueil')));
-  $('#tools').style.display = (vue==='agent'||vue==='manuel') ? '' : 'none';
+  $('#tools').style.display = (vue==='agent'||vue==='manuel'||vue==='offres') ? '' : 'none';
   $('#sub').textContent = data?.maj ? 'Mis à jour le ' + data.maj : (cfg.url ? 'Pas encore chargé' : 'À configurer');
   const nonLues = (data?.notifications||[]).length - store.get('lues', 0);
   const b = $('#badge'); b.hidden = !(nonLues > 0); b.textContent = nonLues;
+  const nn = offresNouvelles().length, bo = $('#badgeOffres'); bo.hidden = !(nn > 0); bo.textContent = nn;
   const main = $('#main');
   let h = erreur ? `<div class="err">${esc(erreur)}</div>` : '';
   if(!cfg.url || !cfg.code){ main.innerHTML = h + configHTML(true); bindConfig(); return; }
   if(!data){ main.innerHTML = h + '<div class="empty">Chargement…</div>'; return; }
   if(vue==='agent'||vue==='manuel') h += listeHTML(vue);
+  else if(vue==='offres') h += offresHTML();
   else if(vue==='accueil') h += accueilHTML();
   else if(vue==='synthese') h += `<button class="back" onclick="aller('accueil')">‹ Accueil</button>` + syntheseHTML();
   else h += alertesHTML();
   main.innerHTML = h;
   main.querySelectorAll('.row').forEach(r => r.onclick = () => detail(+r.dataset.l));
+  main.querySelectorAll('.orow').forEach(r => r.onclick = () => detailOffre(+r.dataset.o));
   main.querySelectorAll('.tile').forEach(t => t.onclick = () => tuile(t.dataset.t));
 }
 
+const FILTRES_OFFRE = ['À voir','Nouvelle','Intéressé','Postulé','Ignorée'];
 function renderChips(){
+  if(vue==='offres'){
+    const all = data?.offres||[];
+    if(!FILTRES_OFFRE.includes(filtre)) filtre = 'À voir';
+    $('#chips').innerHTML = FILTRES_OFFRE.map(o => {
+      const n = o==='À voir' ? all.filter(x=>['Nouvelle','Intéressé'].includes(x.statut)).length : all.filter(x=>x.statut===o).length;
+      return `<button class="chip ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(o==='Ignorée'?'Ignorées':o)} · ${n}</button>`;
+    }).join('');
+    $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtre = c.dataset.f; renderChips(); render(); });
+    return;
+  }
   const src = lignes(vue);
   const opts = ['Tous', ...STATUTS.map(s=>s[0]).filter(s => src.some(c=>c.statut===s))];
   if(!opts.includes(filtre)) filtre = 'Tous';
@@ -259,6 +284,7 @@ const IC = {
   cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
   check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
 };
 function tileHTML(id, tone, icon, n, label, sub){
@@ -275,20 +301,22 @@ function accueilHTML(){
   const taux = all.length ? Math.round(retours*100/all.length) : 0;
   const ns = data.notifications||[], nonLues = Math.max(0, ns.length - store.get('lues',0));
   const td = todos();
+  const nOff = offresNouvelles(), aVoir = (data.offres||[]).filter(x=>['Nouvelle','Intéressé'].includes(x.statut)).length;
   const h = new Date().getHours();
   const salut = h < 18 ? 'Bonjour Raphael' : 'Bonsoir Raphael';
   const enCoursMa = ma.filter(c=>['Candidature envoyée','En attente','Relance'].includes(c.statut)).length;
   return `<div class="hello">${salut} 👋</div><div class="tiles">
     ${tileHTML('agent','sky','send', ag.length, 'Cold mails', repAg ? `${repAg} réponse${repAg>1?'s':''} reçue${repAg>1?'s':''}` : 'Aucune réponse')}
-    ${tileHTML('manuel','lav','bag', ma.length, 'Mes offres', `${enCoursMa} en cours`)}
+    ${tileHTML('manuel','lav','bag', ma.length, 'Mes candidatures', `${enCoursMa} en cours`)}
     ${tileHTML('entretiens','mint','cal', ent.length, 'Entretiens', ent.length ? ent[0].entreprise : 'Aucun pour l\'instant')}
     ${tileHTML('todo','peach','check', td.length, 'À faire', td.length ? td[0].t : 'Rien d\'urgent')}
-    ${tileHTML('stats','butter','chart', taux+'%', 'Taux de retour', `${retours} retour${retours>1?'s':''} sur ${all.length}`)}
+    ${tileHTML('offres','butter','search', nOff.length, nOff.length ? 'Nouvelles offres' : 'Offres', nOff.length ? nOff[0].entreprise + ' · ' + nOff[0].ville : `${aVoir} à regarder`)}
     ${tileHTML('alertes','rose','bell', nonLues || ns.length, nonLues ? 'Nouvelles alertes' : 'Alertes', ns[0] ? ns[0].titre : 'Rien de neuf')}
-  </div>`;
+  </div>
+  <button class="back" style="margin:16px 4px 0" onclick="aller('synthese')">Statistiques · taux de retour ${taux}% ›</button>`;
 }
 function tuile(id){
-  if(id==='agent'||id==='manuel'||id==='alertes') return aller(id);
+  if(id==='agent'||id==='manuel'||id==='alertes'||id==='offres') return aller(id);
   if(id==='stats') return aller('synthese');
   let titre, items;
   if(id==='entretiens'){
@@ -298,6 +326,50 @@ function tuile(id){
   $('#sheetBody').innerHTML = `<h2>${titre}</h2><div style="margin-top:10px">${items.length ? items.map(x=>`<div class="mini" data-l="${x.l}"><span class="dot" style="--c:${x.c};margin-top:0"></span><span class="ent" style="font-weight:500;white-space:normal">${esc(x.t)}</span><span style="color:var(--muted)">›</span></div>`).join('') : '<div class="hint">Rien pour le moment.</div>'}</div><button class="btn" onclick="fermer()">Fermer</button>`;
   $('#sheetBody').querySelectorAll('.mini').forEach(m => m.onclick = () => detail(+m.dataset.l));
   ouvrir();
+}
+
+// --- offres de stage ---
+const DOM_COURT = d => /M&A|equity|march/i.test(d) ? 'M&A · PE' : /patrimoine|banque/i.test(d) ? 'Patrimoine · banque' : (d||'');
+const ST_OFFRE = {'Nouvelle':'var(--accent)','Intéressé':'var(--s-att)','Postulé':'var(--s-acc)','Ignorée':'var(--muted)','Expirée':'var(--muted)'};
+function offresNouvelles(){ return (data?.offres||[]).filter(o => o.statut==='Nouvelle'); }
+function offresHTML(){
+  const q = recherche.toLowerCase();
+  let rows = (data.offres||[]).filter(o => (filtre==='À voir' ? ['Nouvelle','Intéressé'].includes(o.statut) : o.statut===filtre) &&
+    (!q || [o.entreprise,o.poste,o.ville,o.domaine,o.resume].join(' ').toLowerCase().includes(q)));
+  if(!rows.length) return `<div class="empty">${filtre==='À voir' && !q ? 'Aucune offre à regarder pour l\'instant.<br>L\'agent en cherche de nouvelles chaque matin.' : 'Aucune offre pour ce filtre.'}</div>`;
+  return `<div class="count">${rows.length} offre${rows.length>1?'s':''}</div><div class="olist">` + rows.map(o => `
+    <div class="orow" data-o="${o.ligne}">
+      <div class="otop"><span class="otitle">${esc(o.poste)}</span>${o.statut!=='Nouvelle' ? `<span class="pill" style="--c:${ST_OFFRE[o.statut]||'var(--muted)'}">${esc(o.statut)}</span>` : '<span class="dotnew"></span>'}</div>
+      <div class="meta">${esc([o.entreprise, o.ville].filter(Boolean).join(' · '))}</div>
+      <div class="otags"><span class="tag">${esc(DOM_COURT(o.domaine))}</span>${o.debut ? `<span class="tag">${esc(o.debut)}</span>` : ''}<span class="tag light">trouvée ${esc(court(o.trouvee))}</span></div>
+    </div>`).join('') + '</div>';
+}
+function detailOffre(ligne){
+  const o = (data.offres||[]).find(x=>x.ligne===ligne); if(!o) return;
+  const kv = [['Entreprise',o.entreprise],['Lieu',o.ville],['Domaine',o.domaine],['Début / durée',o.debut],['Publiée le',o.publiee],['Trouvée le',o.trouvee],['Source',o.source],['Statut',o.statut]].filter(x=>x[1]);
+  $('#sheetBody').innerHTML = `<h2>${esc(o.poste)}</h2>
+    <dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${o.resume ? `<p style="font-size:14.5px;margin:0 0 6px">${esc(o.resume)}</p>` : ''}
+    ${o.lien ? `<a class="btn" href="${esc(o.lien)}" target="_blank" rel="noopener">Voir l'annonce</a>` : ''}
+    <div class="acts">
+      <button class="btn sec" data-s="Intéressé">⭐ Intéressé</button>
+      <button class="btn sec" data-s="Postulé">✅ J'ai postulé</button>
+      <button class="btn sec" data-s="Ignorée">Ignorer</button>
+    </div>
+    <div class="hint" id="o-state">« J'ai postulé » l'ajoute aussi à tes candidatures.</div>`;
+  $('#sheetBody').querySelectorAll('.acts button').forEach(b => b.onclick = () => statutOffre(o, b.dataset.s));
+  ouvrir();
+}
+async function statutOffre(o, statut){
+  const s = $('#o-state'); s.textContent = 'Enregistrement…';
+  try{
+    const r = await fetch(cfg.url + (cfg.url.includes('?')?'&':'?') + 'code=' + encodeURIComponent(cfg.code) + '&action=statutOffre&ligne=' + o.ligne + '&statut=' + encodeURIComponent(statut));
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.erreur||'Erreur');
+    o.statut = statut;
+    s.textContent = statut==='Postulé' ? (j.ajouteeAuxCandidatures ? 'Ajoutée à tes candidatures ✅' : 'Marquée comme postulée ✅') : 'Enregistré ✅';
+    setTimeout(() => { fermer(); charger(); }, 700);
+  }catch(e){ s.textContent = 'Impossible d\'enregistrer : ' + e.message; }
 }
 
 function alertesHTML(){
@@ -422,7 +494,7 @@ function etatPush(){
 }
 
 // --- navigation ---
-function aller(v){ vue = v; filtre='Tous'; renderChips(); render(); scrollTo(0,0); }
+function aller(v){ vue = v; filtre = v==='offres' ? 'À voir' : 'Tous'; renderChips(); render(); scrollTo(0,0); }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => aller(b.dataset.v));
 $('#q').oninput = e => { recherche = e.target.value; render(); };
 $('#refresh').onclick = charger;

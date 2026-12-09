@@ -370,7 +370,7 @@ async function charger(){
 }
 
 // --- notifications (OneSignal) ---
-let osPret = false;
+let osPret = false, osErreur = '';
 function initPush(){
   if(!cfg.onesignal || osPret) return;
   const base = location.pathname.replace(/[^/]*$/, '');
@@ -380,27 +380,45 @@ function initPush(){
       await OneSignal.init({ appId: cfg.onesignal,
         serviceWorkerPath: base.slice(1) + 'OneSignalSDKWorker.js',
         serviceWorkerParam: { scope: base } });
-      osPret = true; etatPush();
+      osPret = true; osErreur = '';
       OneSignal.Notifications.addEventListener('foregroundWillDisplay', () => charger());
-    }catch(e){ console.warn(e); }
+      OneSignal.User.PushSubscription.addEventListener('change', () => etatPush());
+    }catch(e){ osErreur = 'Init OneSignal : ' + (e && e.message || e); console.warn(e); }
+    etatPush();
   });
 }
+function estInstallee(){ return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
 async function activerPush(){
   const s = $('#c-state');
-  if(!navigator.standalone && !matchMedia('(display-mode: standalone)').matches){
+  if(!estInstallee()){
     s.textContent = 'Ouvre d\'abord l\'app depuis l\'icône de l\'écran d\'accueil (Safari → Partager → Sur l\'écran d\'accueil).'; return;
   }
+  if(!('Notification' in window)){ s.textContent = 'Cet iPhone ne gère pas les notifications web (il faut iOS 16.4 ou plus).'; return; }
   if(!cfg.onesignal){ s.textContent = 'Renseigne d\'abord l\'App ID OneSignal puis Enregistrer.'; return; }
+  // Demande iOS lancée directement par le toucher (obligatoire sur iPhone)
+  let perm;
+  try{ perm = await Notification.requestPermission(); }catch(e){ s.textContent = 'Erreur iOS : ' + e.message; return; }
+  if(perm !== 'granted'){ etatPush(); return; }
+  s.textContent = 'Autorisé, inscription en cours…';
   initPush();
   window.OneSignalDeferred.push(async OneSignal => {
-    try{ await OneSignal.Notifications.requestPermission(); }catch(e){ s.textContent = 'Erreur : ' + e.message; }
+    try{
+      await OneSignal.User.PushSubscription.optIn();
+      for(let i=0;i<20 && !OneSignal.User.PushSubscription.id;i++) await new Promise(r=>setTimeout(r,500));
+    }catch(e){ osErreur = 'Inscription : ' + (e && e.message || e); }
     etatPush();
   });
 }
 function etatPush(){
   const s = $('#c-state'); if(!s) return;
-  const p = ('Notification' in window) ? Notification.permission : 'indisponible';
-  s.textContent = p==='granted' ? '🔔 Notifications activées.' : p==='denied' ? 'Notifications refusées : Réglages iPhone → Notifications → Suivi Stage.' : '';
+  const p = ('Notification' in window) ? Notification.permission : 'non pris en charge';
+  let id = '', opt = false;
+  try{ id = window.OneSignal?.User?.PushSubscription?.id || ''; opt = !!window.OneSignal?.User?.PushSubscription?.optedIn; }catch(e){}
+  let msg = p==='granted' && id && opt ? '🔔 Notifications activées.' :
+            p==='denied' ? 'Notifications refusées : Réglages iPhone → Notifications → Suivi Stage → Autoriser.' :
+            p==='granted' ? 'Autorisé par iOS, inscription OneSignal pas encore confirmée.' : '';
+  const diag = `Diagnostic — app installée : ${estInstallee()?'oui':'non'} · autorisation : ${p} · OneSignal : ${osPret?'prêt':'non chargé'} · inscrit : ${opt?'oui':'non'}${id?' ('+id.slice(0,8)+'…)':''}${osErreur?' · '+osErreur:''}`;
+  s.innerHTML = (msg ? esc(msg) + '<br>' : '') + `<span style="font-size:11.5px;opacity:.8">${esc(diag)}</span>`;
 }
 
 // --- navigation ---

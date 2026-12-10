@@ -17,8 +17,8 @@
 <style>
 :root{
   --bg:#eef1f8; --ink:#1c1f2a; --muted:#6b7183; --line:rgba(60,70,100,.12); --accent:#2b62f0;
-  --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.74); --glass-brd:rgba(255,255,255,.75);
-  --hl:rgba(255,255,255,.95); --shadow:0 10px 30px rgba(28,40,80,.10);
+  --glass:rgba(255,255,255,.60); --glass-strong:rgba(255,255,255,.80); --glass-brd:rgba(255,255,255,.75);
+  --hl:rgba(255,255,255,.95); --shadow:0 8px 26px rgba(28,40,80,.09);
   --s-env:#4f74b0; --s-att:#c28a2c; --s-rel:#d9733f; --s-ent:#8a63d2; --s-acc:#2f9e6b; --s-ref:#d0575b;
   --t-sky:#dbe8fd; --t-sky-i:#2f6fd0; --t-lav:#e8e0fb; --t-lav-i:#7451c9; --t-mint:#d8f2e5; --t-mint-i:#23885a;
   --t-peach:#fde2d3; --t-peach-i:#c8612e; --t-butter:#faefcc; --t-butter-i:#a77b12; --t-rose:#fadde4; --t-rose-i:#c2456a;
@@ -27,168 +27,216 @@
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0b0d13; --ink:#f1f3f8; --muted:#9aa0b2; --line:rgba(255,255,255,.08); --accent:#5b8cff;
-  --glass:rgba(40,44,58,.45); --glass-strong:rgba(32,35,46,.78); --glass-brd:rgba(255,255,255,.10);
-  --hl:rgba(255,255,255,.16); --shadow:0 10px 30px rgba(0,0,0,.35);
+  --glass:rgba(40,44,58,.50); --glass-strong:rgba(28,31,42,.86); --glass-brd:rgba(255,255,255,.10);
+  --hl:rgba(255,255,255,.14); --shadow:0 8px 26px rgba(0,0,0,.35);
   --s-env:#9bb4dd; --s-att:#e8b45c; --s-rel:#f19a6c; --s-ent:#b69cf2; --s-acc:#6fd3a2; --s-ref:#f08a8e;
   --t-sky:#1d2a3d; --t-sky-i:#8fb8f5; --t-lav:#2a2340; --t-lav-i:#c1aaf5; --t-mint:#18322a; --t-mint-i:#7fdcae;
   --t-peach:#3a261c; --t-peach-i:#f4a77c; --t-butter:#352d17; --t-butter-i:#ecc865; --t-rose:#3a1f28; --t-rose-i:#f39bb6;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;background:transparent;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;min-height:100vh}
+body{margin:0;background:transparent;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;min-height:100vh;-webkit-user-select:none;user-select:none}
+.sel{-webkit-user-select:text;user-select:text}
 body.lock{overflow:hidden}
-/* fond coloré flou derrière le verre */
 body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:
-  radial-gradient(38% 30% at 12% 8%, rgba(79,107,237,.34), transparent 70%),
-  radial-gradient(34% 28% at 92% 18%, rgba(160,120,240,.26), transparent 70%),
-  radial-gradient(40% 32% at 85% 88%, rgba(60,200,160,.20), transparent 70%),
-  radial-gradient(34% 28% at 8% 82%, rgba(250,160,110,.22), transparent 70%),
+  radial-gradient(38% 30% at 12% 8%, rgba(79,107,237,.30), transparent 70%),
+  radial-gradient(34% 28% at 92% 18%, rgba(160,120,240,.22), transparent 70%),
+  radial-gradient(40% 32% at 85% 88%, rgba(60,200,160,.18), transparent 70%),
+  radial-gradient(34% 28% at 8% 82%, rgba(250,160,110,.20), transparent 70%),
   var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
 
-/* matière « liquid glass » commune */
-.card,.kpi,.table,.orow,.notif,.search,.chip,.icon-btn,.btn.sec,nav,.sheet,header.scrolled{
+/* verre */
+.g,nav,.sheet,header.scrolled,.toast{
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   box-shadow:inset 0 1px 0 var(--hl),inset 0 0 0 1px var(--glass-brd),var(--shadow)}
-.card,.kpi,.table,.orow,.notif,.search,.chip,.icon-btn,.btn.sec{background:var(--glass)}
+.g{background:var(--glass)}
+.press{transition:transform .15s ease}
+.press:active{transform:scale(.97)}
 
-header{position:sticky;top:0;z-index:5;padding:calc(var(--safe-t) + 12px) 16px 10px;transition:background .25s}
+/* en-tête */
+header{position:sticky;top:0;z-index:5;padding:calc(var(--safe-t) + 10px) 16px 8px;transition:background .25s}
 header.scrolled{background:var(--glass-strong);box-shadow:inset 0 -1px 0 var(--line)}
-.top{display:flex;align-items:center;justify-content:space-between}
-h1{font-size:32px;font-weight:800;margin:0;letter-spacing:-.025em}
-.icon-btn{border:0;color:var(--ink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
-.icon-btn:active{transform:scale(.92)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+h1{font-size:31px;font-weight:800;margin:0;letter-spacing:-.025em;line-height:1.1}
+.upd{font-size:12.5px;color:var(--muted);margin-top:2px;min-height:17px}
+.upd.off{color:var(--s-rel)}
+.icon-btn{border:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
 .icon-btn svg{width:19px;height:19px}
 .spin svg{animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
-.search{margin-top:12px;width:100%;border:0;border-radius:999px;padding:10px 16px;color:var(--ink);font-size:15px;outline:none}
+#tools{margin-top:10px}
+.search{width:100%;border:0;border-radius:999px;padding:10px 16px;color:var(--ink);font-size:16px;outline:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:999px;padding:3px;margin-bottom:8px}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 4px;font-size:13.5px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
+.seg button.on{background:var(--glass-strong);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.10),inset 0 1px 0 var(--hl)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;margin:0 -2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;color:var(--ink)}
+.chip{flex:none;border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500}
 .chip.on{background:var(--accent);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
-main{padding:4px 14px calc(112px + var(--safe-b))}
-.hello{font-size:15px;color:var(--muted);margin:0 4px 12px}
+.chip i{font-style:normal;opacity:.6;margin-left:3px}
 
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{aspect-ratio:1/.86;min-width:0;width:100%;border:0;border-radius:28px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;
-  background:color-mix(in srgb,var(--bg-t) 70%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
-  box-shadow:inset 0 1px 0 var(--hl),inset 0 0 0 1px var(--glass-brd),var(--shadow);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s ease}
-.tile:active{transform:scale(.96)}
-.tile .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--fg-t) 16%,transparent);color:var(--fg-t);box-shadow:inset 0 1px 0 var(--hl)}
-.tile .ic svg{width:22px;height:22px}
-.tile .n{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--fg-t);font-variant-numeric:tabular-nums}
-.tile .l{font-size:15px;font-weight:600;margin-top:6px}
-.tile .txt{display:block;min-width:0;width:100%}.tile .s{font-size:12.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
+.ptr{height:0;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12.5px;transition:height .2s}
+.ptr svg{width:20px;height:20px;transition:transform .2s}
 
-.olist{display:flex;flex-direction:column;gap:10px}
-.orow{border-radius:22px;padding:14px 15px;cursor:pointer;transition:transform .15s ease}
-.orow:active{transform:scale(.985)}
-.otop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.otitle{font-weight:600;font-size:15px;line-height:1.3}
-.dotnew{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
-.otags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+/* sections */
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:20px 4px 9px}
+.sec-t h2{font-size:19px;margin:0;letter-spacing:-.01em}
+.sec-t button{border:0;background:none;color:var(--accent);font-size:14.5px;padding:0}
+.hello{font-size:15px;color:var(--muted);margin:2px 4px 0}
+.hello b{color:var(--ink)}
+
+/* indicateurs */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.kpi{border:0;border-radius:22px;padding:12px 13px;text-align:left}
+.kpi b{display:block;font-size:26px;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--c,var(--ink))}
+.kpi span{font-size:12px;color:var(--muted)}
+
+/* listes en cartes */
+.list{display:flex;flex-direction:column;gap:9px}
+.item{border-radius:22px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:0}
+.av{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--fg);background:color-mix(in srgb,var(--fg) 15%,transparent);box-shadow:inset 0 1px 0 var(--hl)}
+.av svg{width:20px;height:20px}
+.body{flex:1;min-width:0}
+.l1{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ttl{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttl.wrap{white-space:normal;line-height:1.3}
+.sub{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.rep{font-size:13px;margin-top:6px;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.when{font-size:12px;color:var(--muted);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.pill{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:11.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--t-butter) 85%,transparent);color:var(--t-butter-i);font-weight:600}
 .tag.light{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);font-weight:500}
-.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.acts .btn{font-size:13.5px;padding:12px 6px}
-.back{border:0;background:none;color:var(--accent);font-size:15px;padding:0;margin:0 0 6px;display:flex;align-items:center;gap:2px}
-.mini{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
-.mini:first-child{border-top:0}
-.mini .ent{flex:1}
-.table{border-radius:22px;overflow:hidden}
-.thead,.row{display:grid;grid-template-columns:1fr 74px 104px;gap:8px;align-items:center;padding:11px 14px}
-.thead{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line)}
-.row{border-bottom:1px solid var(--line);cursor:pointer}
-.row:last-child{border-bottom:0}
-.row:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.ent{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.meta{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rep{grid-column:1/-1;font-size:12.5px;color:var(--ink);opacity:.85;margin-top:-4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.date{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.pill{justify-self:end;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
-.count{font-size:13px;color:var(--muted);margin:14px 6px 8px}
-.empty{text-align:center;color:var(--muted);padding:40px 20px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-.kpi{border-radius:20px;padding:12px}
-.kpi b{display:block;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.kpi span{font-size:12px;color:var(--muted)}
+.dotnew{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.qa{display:flex;gap:8px;margin-top:10px}
+.qa button{flex:1;border:0;border-radius:999px;padding:8px 6px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.qa button.star{color:var(--t-butter-i);background:color-mix(in srgb,var(--t-butter) 80%,transparent)}
+.qa button.on{color:#fff;background:var(--s-att)}
+.chev{color:var(--muted);align-self:center;font-size:18px}
+.count{font-size:13px;color:var(--muted);margin:12px 6px 8px}
+.empty{text-align:center;color:var(--muted);padding:44px 24px;line-height:1.5}
+.empty .big{font-size:34px;display:block;margin-bottom:6px}
+
+/* bandeau des offres à l'accueil */
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.ocard{flex:0 0 78%;scroll-snap-align:start;border:0;border-radius:22px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+
+/* alertes */
+.day{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 6px 8px}
+.notif{border:0;width:100%;text-align:left;border-radius:22px;padding:12px 14px;display:flex;gap:12px}
+.notif p{margin:4px 0 0;font-size:14px;white-space:pre-wrap;line-height:1.4}
+.notif.unread .ttl::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:middle}
+
+/* stats */
 .card{border-radius:22px;padding:15px;margin-top:12px}
 .card h3{margin:0 0 10px;font-size:15px}
-.bar{display:grid;grid-template-columns:118px 1fr 28px;align-items:center;gap:8px;font-size:13px;margin:7px 0}
-.track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
-.fill{height:100%;border-radius:4px;background:var(--c)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:6px;flex:none}
-.notif{border-radius:22px;padding:13px 15px;margin-bottom:10px}
-.notif .t{font-weight:600}.notif .d{font-size:12px;color:var(--muted)}
-.notif p{margin:4px 0 0;font-size:14px;white-space:pre-wrap}
+.bar{display:grid;grid-template-columns:112px 1fr 28px;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+.track{height:9px;border-radius:5px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.fill{height:100%;border-radius:5px;background:var(--c);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.fstep{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.fstep .fb{height:30px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);font-weight:700;display:flex;align-items:center;padding:0 10px;min-width:40px;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
 
-/* barre d'onglets flottante */
-nav{position:fixed;left:14px;right:14px;bottom:max(10px,calc(var(--safe-b) - 4px));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+/* barre d'onglets */
+nav{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--safe-b) - 4px));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
   background:var(--glass-strong);border-radius:34px;padding:6px;z-index:6}
 nav button{border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;
   padding:7px 0 6px;border-radius:28px;transition:background .25s,color .25s}
 nav button svg{width:23px;height:23px}
 nav button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 1px 0 var(--hl)}
-.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--s-ref);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 5px}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--s-ref);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 5px;min-width:16px;text-align:center}
 
-/* feuille du bas (détail) */
-.sheet-bg{position:fixed;inset:0;background:rgba(10,14,30,.28);z-index:10;opacity:0;pointer-events:none;transition:opacity .3s ease}
+/* feuille du bas */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,14,30,.30);z-index:10;opacity:0;pointer-events:none;transition:opacity .3s ease}
 .sheet-bg.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:11;background:var(--glass-strong);border-radius:32px;max-height:88vh;overflow:auto;overscroll-behavior:contain;
+.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:11;background:var(--glass-strong);border-radius:32px;max-height:90vh;overflow:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;padding:6px 18px calc(18px + var(--safe-b));
   transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s linear .42s}
 .sheet.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s}
 .grab{width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:6px auto 14px}
-.sheet h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
-.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:14px 0;font-size:14px}
+.sheet h2{margin:0;font-size:22px;letter-spacing:-.015em;line-height:1.2}
+.sheet .shead{display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:7px 10px;margin:14px 0;font-size:14px}
 .kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
-.hist{border-left:2px solid var(--line);margin:8px 0 0 4px;padding-left:12px}
-.hist div{font-size:13.5px;margin-bottom:10px}
+.lbl{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stgrid button{border:0;border-radius:14px;padding:10px 4px;font-size:12.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);transition:transform .15s}
+.stgrid button.on{color:#fff;background:var(--c);box-shadow:0 4px 12px color-mix(in srgb,var(--c) 35%,transparent)}
+.stgrid button:active{transform:scale(.95)}
+.hist{position:relative;margin:4px 0 0 6px;padding-left:16px;border-left:2px solid var(--line)}
+.hist div{font-size:13.5px;margin-bottom:11px;position:relative}
+.hist div::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--glass-strong);box-shadow:inset 0 0 0 2px var(--accent)}
 .btn{display:block;width:100%;border:0;border-radius:999px;padding:14px;font-size:15px;font-weight:600;background:var(--accent);color:#fff;margin-top:10px;text-align:center;text-decoration:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .15s ease}
 .btn:active{transform:scale(.97)}
-.btn.sec{color:var(--ink)}
+.btn.sec{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 .btn{font-size:14px;padding:13px 6px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.acts .btn{font-size:13.5px;padding:12px 6px}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
-input.f{width:100%;border:0;border-radius:14px;padding:11px 13px;font-size:15px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);outline:none}
-.err{background:color-mix(in srgb,var(--s-ref) 14%,transparent);color:var(--s-ref);border-radius:16px;padding:10px 13px;font-size:13.5px;margin:10px 0}
-.hint{font-size:13px;color:var(--muted);margin-top:8px}
+input.f{width:100%;border:0;border-radius:14px;padding:11px 13px;font-size:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);outline:none;-webkit-user-select:text;user-select:text}
+.err{background:color-mix(in srgb,var(--s-ref) 14%,transparent);color:var(--s-ref);border-radius:16px;padding:10px 13px;font-size:13.5px;margin:6px 0 10px}
+details summary{font-size:13px;color:var(--muted);margin-top:14px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+
+/* toast */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(max(10px,calc(var(--safe-b) - 4px)) + 76px);z-index:20;background:var(--glass-strong);border-radius:18px;padding:12px 14px;
+  display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .25s}
+.toast.show{transform:none;opacity:1;pointer-events:auto}
+.toast span{flex:1}
+.toast button{border:0;background:none;color:var(--accent);font-weight:700;font-size:14px;padding:4px 2px}
+
+/* squelette de chargement */
+.sk{border-radius:22px;height:72px;margin-bottom:9px;background:linear-gradient(90deg,var(--glass) 25%,var(--glass-strong) 50%,var(--glass) 75%);background-size:300% 100%;animation:sk 1.3s infinite}
+@keyframes sk{to{background-position:-100% 0}}
+.fade{animation:fd .25s ease both}@keyframes fd{from{opacity:0;transform:translateY(6px)}}
 </style>
 </head>
 <body>
 <header id="head">
   <div class="top">
-    <h1 id="title">Suivi Stage</h1>
+    <div style="min-width:0"><h1 id="title">Suivi Stage</h1><div class="upd" id="upd"></div></div>
     <div style="display:flex;gap:8px">
-      <button class="icon-btn" id="refresh" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-      <button class="icon-btn" id="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="icon-btn g press" id="refresh" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button class="icon-btn g press" id="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </div>
   <div id="tools">
-    <input class="search" id="q" type="search" placeholder="Rechercher une entreprise, une ville…">
+    <div class="seg g" id="seg" hidden></div>
+    <input class="search g" id="q" type="search" placeholder="Rechercher une entreprise, une ville…" autocomplete="off">
     <div class="chips" id="chips"></div>
   </div>
 </header>
+<div class="ptr" id="ptr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
 <main id="main"></main>
 
-<nav>
-  <button data-v="accueil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/></svg>Accueil</button>
+<nav id="nav">
+  <button data-v="accueil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button data-v="offres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Offres<span class="badge" id="badgeOffres" hidden></span></button>
-  <button data-v="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Cold mails</button>
-  <button data-v="manuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Candidatures</button>
+  <button data-v="cands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Candidatures</button>
   <button data-v="alertes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Alertes<span class="badge" id="badge" hidden></span></button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
 </nav>
 
 <div class="sheet-bg" id="bg"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" hidden>Annuler</button></div>
 
 <script>
 const STATUTS = [
   ['Candidature envoyée','--s-env','Envoyée'],
   ['En attente','--s-att','En attente'],
-  ['Relance','--s-rel','Relance'],
+  ['Relance','--s-rel','Relancée'],
   ['Entretien planifié','--s-ent','Entretien'],
   ['Candidature acceptée','--s-acc','Acceptée'],
   ['Candidature refusée','--s-ref','Refusée'],
 ];
 const ST = Object.fromEntries(STATUTS.map(s=>[s[0],{c:`var(${s[1]})`,court:s[2]}]));
-const TITRES = {accueil:'Suivi Stage', offres:'Offres de stage', agent:'Cold mails', manuel:'Mes candidatures', synthese:'Statistiques', alertes:'Alertes'};
+const TITRES = {accueil:'Suivi Stage', offres:'Offres', cands:'Candidatures', alertes:'Alertes', stats:'Statistiques'};
+const SIGNATURE = 'Raphael Dhellemmes\n06 52 92 50 35';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -198,242 +246,366 @@ const store = {
 };
 let cfg = Object.assign({url:'', code:'', onesignal:''}, window.SUIVI_CONFIG || {}, store.get('cfg', {}));
 let data = store.get('data', null);
-let vue = 'accueil', filtre = 'Tous', recherche = '', erreur = '';
+let majLe = store.get('majLe', 0);
+let vue = 'accueil', filtre = 'Tous', source = store.get('source','toutes'), recherche = '', erreur = '', horsLigne = false;
 
-// --- helpers données ---
-function parseDate(s){ const m = String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(!m) return null; const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, m[2]-1, m[1]); }
-function court(s){ const d = parseDate(s); return d ? d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}).replace('.','') : (s||'—'); }
-function segments(notes){ return String(notes||'').split('|').map(s=>s.trim()).filter(Boolean); }
-function derniereReponse(c){
-  const segs = segments(c.notes).filter(s => /^(R[ée]ponse du|\d{2}\/\d{2}\/\d{4}\s*:)/i.test(s));
-  return segs.length ? segs[segs.length-1] : '';
+/* ---------- utilitaires ---------- */
+function parseDate(s){ const m = String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/); if(!m) return null; const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, m[2]-1, m[1], +(m[4]||0), +(m[5]||0)); }
+function jour(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function ecartJours(d){ return Math.round((jour(new Date()) - jour(d)) / 864e5); }
+function relatif(s){
+  const d = parseDate(s); if(!d) return s || '';
+  const n = ecartJours(d);
+  if(n === 0) return "aujourd'hui"; if(n === 1) return 'hier'; if(n < 7) return `il y a ${n} j`;
+  if(n < 28) return `il y a ${Math.round(n/7)} sem.`;
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
 }
+function libJour(d){
+  const n = ecartJours(d);
+  if(n === 0) return "Aujourd'hui"; if(n === 1) return 'Hier';
+  if(n < 7) return d.toLocaleDateString('fr-FR',{weekday:'long'});
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+}
+function depuis(ts){
+  if(!ts) return ''; const m = Math.round((Date.now()-ts)/60000);
+  if(m < 1) return "à l'instant"; if(m < 60) return `il y a ${m} min`;
+  const h = Math.round(m/60); if(h < 24) return `il y a ${h} h`; return `il y a ${Math.round(h/24)} j`;
+}
+function segments(notes){ return String(notes||'').split('|').map(s=>s.trim()).filter(Boolean); }
+function derniereReponse(c){ const s = segments(c.notes).filter(s => /^(R[ée]ponse du|\d{2}\/\d{2}\/\d{4}\s*:)/i.test(s)); return s.length ? s[s.length-1] : ''; }
 function email(c){ const m = String(c.contact||'').match(/[\w.+-]+@[\w-]+\.[\w.-]+/); return m ? m[0] : ''; }
-function lignes(src){ return (data?.candidatures||[]).filter(c => src==='agent' ? c.source==='Agent Claude' : c.source!=='Agent Claude'); }
+function estAgent(c){ return c.source === 'Agent Claude'; }
+function aRepondu(c){ return segments(c.notes).some(s => /^R[ée]ponse du/i.test(s)) || ['Entretien planifié','Candidature acceptée','Candidature refusée'].includes(c.statut); }
+function cands(){ return (data?.candidatures||[]).filter(c => source==='toutes' || (source==='agent') === estAgent(c)); }
+const TONS = ['sky','lav','mint','peach','butter','rose'];
+function ton(nom){ let h = 0; for(const ch of String(nom)) h = (h*31 + ch.charCodeAt(0)) >>> 0; return TONS[h % TONS.length]; }
+function avatar(nom){ const t = ton(nom); const l = (String(nom).replace(/^(le|la|les|l')\s*/i,'').trim()[0]||'?').toUpperCase(); return `<span class="av" style="--fg:var(--t-${t}-i)">${esc(l)}</span>`; }
+function avIc(icon, c){ return `<span class="av" style="--fg:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[icon]}</svg></span>`; }
+function vibre(){ try{ navigator.vibrate && navigator.vibrate(8); }catch(e){} }
+const IC = {
+  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+};
 
-// --- rendu ---
-function render(){
+/* ---------- toast ---------- */
+let toastT = null;
+function toast(txt, annuler){
+  $('#toastTxt').textContent = txt;
+  const b = $('#toastBtn'); b.hidden = !annuler; b.onclick = () => { masquerToast(); annuler(); };
+  $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(masquerToast, annuler ? 5000 : 2600);
+}
+function masquerToast(){ $('#toast').classList.remove('show'); }
+
+/* ---------- rendu ---------- */
+function majEntete(){
   $('#title').textContent = TITRES[vue];
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===vue || (vue==='synthese' && b.dataset.v==='accueil')));
-  $('#tools').style.display = (vue==='agent'||vue==='manuel'||vue==='offres') ? '' : 'none';
-  const nonLues = (data?.notifications||[]).length - store.get('lues', 0);
+  const u = $('#upd');
+  u.classList.toggle('off', horsLigne);
+  u.textContent = !data ? '' : horsLigne ? `Hors ligne · données ${depuis(majLe)}` : `Mis à jour ${depuis(majLe)}`;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===vue));
+  $('#tools').style.display = (vue==='cands'||vue==='offres') ? '' : 'none';
+  const nonLues = Math.max(0, (data?.notifications||[]).length - store.get('lues', 0));
   const b = $('#badge'); b.hidden = !(nonLues > 0); b.textContent = nonLues;
   const nn = offresNouvelles().length, bo = $('#badgeOffres'); bo.hidden = !(nn > 0); bo.textContent = nn;
+}
+function render(anim){
+  majEntete();
   const main = $('#main');
   let h = erreur ? `<div class="err">${esc(erreur)}</div>` : '';
   if(!cfg.url || !cfg.code){ main.innerHTML = h + configHTML(true); bindConfig(); return; }
-  if(!data){ main.innerHTML = h + '<div class="empty">Chargement…</div>'; return; }
-  if(vue==='agent'||vue==='manuel') h += listeHTML(vue);
+  if(!data){ main.innerHTML = h + '<div style="height:12px"></div>' + '<div class="sk"></div>'.repeat(5); return; }
+  if(vue==='cands') h += candsHTML();
   else if(vue==='offres') h += offresHTML();
   else if(vue==='accueil') h += accueilHTML();
-  else if(vue==='synthese') h += `<button class="back" onclick="aller('accueil')">‹ Accueil</button>` + syntheseHTML();
+  else if(vue==='stats') h += statsHTML();
   else h += alertesHTML();
   main.innerHTML = h;
-  main.querySelectorAll('.row').forEach(r => r.onclick = () => detail(+r.dataset.l));
-  main.querySelectorAll('.orow').forEach(r => r.onclick = () => detailOffre(+r.dataset.o));
-  main.querySelectorAll('.tile').forEach(t => t.onclick = () => tuile(t.dataset.t));
+  if(anim) main.classList.remove('fade'), void main.offsetWidth, main.classList.add('fade');
+  main.querySelectorAll('[data-l]').forEach(r => r.onclick = () => detail(+r.dataset.l));
+  main.querySelectorAll('[data-o]').forEach(r => r.onclick = e => { if(!e.target.closest('.qa')) detailOffre(+r.dataset.o); });
+  main.querySelectorAll('.qa button').forEach(b => b.onclick = e => { e.stopPropagation(); const o = trouverOffre(+b.dataset.ol); if(o) statutOffre(o, o.statut===b.dataset.s ? 'Nouvelle' : b.dataset.s); });
+  main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => aller(b.dataset.go, b.dataset.f, b.dataset.src));
+  main.querySelectorAll('[data-n]').forEach(b => b.onclick = () => ouvrirAlerte(+b.dataset.n));
 }
 
-const FILTRES_OFFRE = ['À voir','Nouvelle','Intéressé','Postulé','Ignorée'];
-function renderChips(){
+function renderTools(){
+  const seg = $('#seg');
+  if(vue==='cands'){
+    seg.hidden = false;
+    const all = data?.candidatures||[];
+    const opts = [['toutes','Toutes',all.length],['agent','Cold mails',all.filter(estAgent).length],['moi','Les miennes',all.filter(c=>!estAgent(c)).length]];
+    seg.innerHTML = opts.map(([k,l,n]) => `<button class="${k===source?'on':''}" data-k="${k}">${l} <span style="opacity:.55">${n}</span></button>`).join('');
+    seg.querySelectorAll('button').forEach(b => b.onclick = () => { source = b.dataset.k; store.set('source', source); vibre(); renderTools(); render(); });
+  } else seg.hidden = true;
+  $('#q').placeholder = vue==='offres' ? 'Rechercher un poste, une banque, une ville…' : 'Rechercher une entreprise, une ville…';
   if(vue==='offres'){
     const all = data?.offres||[];
     if(!FILTRES_OFFRE.includes(filtre)) filtre = 'À voir';
     $('#chips').innerHTML = FILTRES_OFFRE.map(o => {
       const n = o==='À voir' ? all.filter(x=>['Nouvelle','Intéressé'].includes(x.statut)).length : all.filter(x=>x.statut===o).length;
-      return `<button class="chip ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(o==='Ignorée'?'Ignorées':o)} · ${n}</button>`;
+      return `<button class="chip g ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(LIB_OFFRE[o]||o)}<i>${n}</i></button>`;
     }).join('');
-    $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtre = c.dataset.f; renderChips(); render(); });
-    return;
-  }
-  const src = lignes(vue);
-  const opts = ['Tous', ...STATUTS.map(s=>s[0]).filter(s => src.some(c=>c.statut===s))];
-  if(!opts.includes(filtre)) filtre = 'Tous';
-  $('#chips').innerHTML = opts.map(o => {
-    const n = o==='Tous' ? src.length : src.filter(c=>c.statut===o).length;
-    return `<button class="chip ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(o==='Tous'?'Tous':ST[o].court)} · ${n}</button>`;
-  }).join('');
-  $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtre = c.dataset.f; renderChips(); render(); });
+  } else if(vue==='cands'){
+    const src = cands();
+    const opts = ['Tous', ...STATUTS.map(s=>s[0]).filter(s => src.some(c=>c.statut===s))];
+    if(!opts.includes(filtre)) filtre = 'Tous';
+    $('#chips').innerHTML = opts.map(o => {
+      const n = o==='Tous' ? src.length : src.filter(c=>c.statut===o).length;
+      return `<button class="chip g ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(o==='Tous'?'Tous':ST[o].court)}<i>${n}</i></button>`;
+    }).join('');
+  } else { $('#chips').innerHTML = ''; return; }
+  $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtre = c.dataset.f; vibre(); renderTools(); render(); });
 }
 
-function listeHTML(src){
-  const q = recherche.toLowerCase();
-  let rows = lignes(src).filter(c => (filtre==='Tous'||c.statut===filtre) &&
-    (!q || [c.entreprise,c.ville,c.poste,c.contact,c.notes].join(' ').toLowerCase().includes(q)));
-  rows.sort((a,b) => (parseDate(b.date)||0) - (parseDate(a.date)||0));
-  if(!rows.length) return `<div class="empty">Aucune candidature${filtre!=='Tous'||q?' pour ce filtre':''}.</div>`;
-  const body = rows.map(c => {
-    const st = ST[c.statut] || {c:'var(--muted)', court:c.statut||'—'};
-    const rep = derniereReponse(c);
-    const sous = src==='agent' ? (c.ville||'') : [c.poste, c.ville].filter(Boolean).join(' · ');
-    return `<div class="row" data-l="${c.ligne}">
-      <div style="min-width:0"><div class="ent">${esc(c.entreprise)}</div><div class="meta">${esc(sous)}</div></div>
-      <div class="date">${esc(court(c.date))}</div>
-      <span class="pill" style="--c:${st.c}">${esc(st.court)}</span>
-      ${rep ? `<div class="rep">${esc(rep)}</div>` : ''}
-    </div>`;
-  }).join('');
-  return `<div class="count">${rows.length} candidature${rows.length>1?'s':''}</div>
-    <div class="table"><div class="thead"><span>Entreprise</span><span>Date</span><span style="text-align:right">Statut</span></div>${body}</div>`;
-}
-
-function syntheseHTML(){
-  const all = data.candidatures, ag = lignes('agent'), ma = lignes('manuel');
-  const n = s => all.filter(c=>c.statut===s).length;
-  const enCours = n('Candidature envoyée') + n('En attente') + n('Relance');
-  const retours = n('Entretien planifié') + n('Candidature acceptée') + n('Candidature refusée');
-  const taux = all.length ? Math.round(retours*100/all.length) : 0;
-  const repAgent = ag.filter(c => c.statut!=='Candidature envoyée').length;
-  let h = `<div class="kpis">
-    <div class="kpi"><b>${all.length}</b><span>Candidatures</span></div>
-    <div class="kpi"><b>${enCours}</b><span>En cours</span></div>
-    <div class="kpi"><b style="color:var(--s-ent)">${n('Entretien planifié')}</b><span>Entretiens</span></div>
-    <div class="kpi"><b style="color:var(--s-acc)">${n('Candidature acceptée')}</b><span>Acceptées</span></div>
-    <div class="kpi"><b style="color:var(--s-ref)">${n('Candidature refusée')}</b><span>Refusées</span></div>
-    <div class="kpi"><b>${taux}%</b><span>Taux de retour</span></div>
-  </div>`;
-  const max = Math.max(1, ...STATUTS.map(s=>n(s[0])));
-  h += `<div class="card"><h3>Par statut</h3>${STATUTS.map(s => `<div class="bar"><span>${s[2]}</span><div class="track"><div class="fill" style="--c:var(${s[1]});width:${n(s[0])*100/max}%"></div></div><b style="text-align:right">${n(s[0])}</b></div>`).join('')}</div>`;
-  h += `<div class="card"><h3>Par source</h3>
-    <div class="bar"><span>Cold mails agent</span><div class="track"><div class="fill" style="--c:var(--accent);width:${ag.length*100/Math.max(1,all.length)}%"></div></div><b style="text-align:right">${ag.length}</b></div>
-    <div class="bar"><span>Mes candidatures</span><div class="track"><div class="fill" style="--c:var(--s-env);width:${ma.length*100/Math.max(1,all.length)}%"></div></div><b style="text-align:right">${ma.length}</b></div>
-    <div class="hint">Cold mails : ${repAgent} réponse${repAgent>1?'s':''} sur ${ag.length} envois.</div></div>`;
-  return h;
-}
-
+/* ---------- accueil ---------- */
 function todos(){
   const all = data.candidatures, todo = [];
-  all.filter(c=>c.statut==='Entretien planifié').forEach(c => todo.push({c:'var(--s-ent)', t:`Entretien ${c.entreprise}${c.dateEntretien?' — '+c.dateEntretien:''}`, l:c.ligne}));
+  all.filter(c=>c.statut==='Entretien planifié').forEach(c => todo.push({ic:'cal', c:'var(--s-ent)', t:`Entretien · ${c.entreprise}`, s:c.dateEntretien ? `Le ${c.dateEntretien}` : 'Date à confirmer', l:c.ligne}));
+  all.filter(c=>/invalide|sans nouvelle adresse/i.test(c.notes) && !['Candidature refusée','Candidature acceptée'].includes(c.statut))
+     .forEach(c => todo.push({ic:'warn', c:'var(--s-ref)', t:`Adresse invalide · ${c.entreprise}`, s:'Trouver un autre contact ou abandonner', l:c.ligne}));
   const j14 = Date.now() - 14*864e5;
   all.filter(c=>c.statut==='Candidature envoyée' && parseDate(c.date) && parseDate(c.date) < j14 && !derniereReponse(c))
-     .forEach(c => todo.push({c:'var(--s-rel)', t:`Relancer ${c.entreprise} (sans réponse depuis le ${c.date})`, l:c.ligne}));
-  all.filter(c=>/invalide|sans nouvelle adresse/i.test(c.notes)).forEach(c => todo.push({c:'var(--s-ref)', t:`Adresse invalide : ${c.entreprise} — à décider`, l:c.ligne}));
+     .sort((a,b)=>parseDate(a.date)-parseDate(b.date))
+     .forEach(c => todo.push({ic:'clock', c:'var(--s-rel)', t:`Relancer ${c.entreprise}`, s:`Sans réponse depuis ${ecartJours(parseDate(c.date))} jours`, l:c.ligne}));
   return todo;
 }
-
-const IC = {
-  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
-  bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-  cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
-  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
-  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
-};
-function tileHTML(id, tone, icon, n, label, sub){
-  return `<button class="tile" data-t="${id}" style="--bg-t:var(--t-${tone});--fg-t:var(--t-${tone}-i)">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[icon]}</svg></span>
-    <span class="txt"><span class="n">${n}</span><span class="l" style="display:block">${esc(label)}</span><span class="s" style="display:block">${esc(sub)}</span></span>
-  </button>`;
-}
 function accueilHTML(){
-  const all = data.candidatures, ag = lignes('agent'), ma = lignes('manuel');
-  const repAg = ag.filter(c => c.statut!=='Candidature envoyée').length;
-  const ent = all.filter(c=>c.statut==='Entretien planifié');
-  const retours = all.filter(c=>['Entretien planifié','Candidature acceptée','Candidature refusée'].includes(c.statut)).length;
-  const taux = all.length ? Math.round(retours*100/all.length) : 0;
-  const ns = data.notifications||[], nonLues = Math.max(0, ns.length - store.get('lues',0));
+  const all = data.candidatures;
+  const reponses = all.filter(aRepondu).length;
+  const ent = all.filter(c=>c.statut==='Entretien planifié').length;
   const td = todos();
-  const nOff = offresNouvelles(), aVoir = (data.offres||[]).filter(x=>['Nouvelle','Intéressé'].includes(x.statut)).length;
-  const h = new Date().getHours();
-  const salut = h < 18 ? 'Bonjour Raphael' : 'Bonsoir Raphael';
-  const enCoursMa = ma.filter(c=>['Candidature envoyée','En attente','Relance'].includes(c.statut)).length;
-  return `<div class="hello">${salut} 👋</div><div class="tiles">
-    ${tileHTML('agent','sky','send', ag.length, 'Cold mails', repAg ? `${repAg} réponse${repAg>1?'s':''} reçue${repAg>1?'s':''}` : 'Aucune réponse')}
-    ${tileHTML('manuel','lav','bag', ma.length, 'Mes candidatures', `${enCoursMa} en cours`)}
-    ${tileHTML('entretiens','mint','cal', ent.length, 'Entretiens', ent.length ? ent[0].entreprise : 'Aucun pour l\'instant')}
-    ${tileHTML('todo','peach','check', td.length, 'À faire', td.length ? td[0].t : 'Rien d\'urgent')}
-    ${tileHTML('offres','butter','search', nOff.length, nOff.length ? 'Nouvelles offres' : 'Offres', nOff.length ? nOff[0].entreprise + ' · ' + nOff[0].ville : `${aVoir} à regarder`)}
-    ${tileHTML('alertes','rose','bell', nonLues || ns.length, nonLues ? 'Nouvelles alertes' : 'Alertes', ns[0] ? ns[0].titre : 'Rien de neuf')}
-  </div>
-  <button class="back" style="margin:16px 6px 0" onclick="aller('synthese')">Statistiques · taux de retour ${taux}% ›</button>`;
+  const nOff = (data.offres||[]).filter(o => ['Nouvelle','Intéressé'].includes(o.statut));
+  const ns = data.notifications||[], nonLues = Math.max(0, ns.length - store.get('lues',0));
+  const hr = new Date().getHours();
+  const salut = hr < 5 ? 'Bonne nuit' : hr < 18 ? 'Bonjour' : 'Bonsoir';
+  const resume = [];
+  if(td.length) resume.push(`<b>${td.length}</b> chose${td.length>1?'s':''} à faire`);
+  if(offresNouvelles().length) resume.push(`<b>${offresNouvelles().length}</b> nouvelle${offresNouvelles().length>1?'s':''} offre${offresNouvelles().length>1?'s':''}`);
+  if(nonLues) resume.push(`<b>${nonLues}</b> alerte${nonLues>1?'s':''} non lue${nonLues>1?'s':''}`);
+  let h = `<div class="hello">${salut} Raphael 👋<br>${resume.length ? resume.join(' · ') : 'Tout est à jour, rien d\'urgent.'}</div>
+  <div class="kpis">
+    <button class="kpi g press" data-go="cands" data-src="toutes"><b>${all.length}</b><span>Candidatures</span></button>
+    <button class="kpi g press" data-go="stats" style="--c:var(--s-att)"><b>${reponses}</b><span>Réponses</span></button>
+    <button class="kpi g press" data-go="cands" data-src="toutes" data-f="Entretien planifié" style="--c:var(--s-ent)"><b>${ent}</b><span>Entretiens</span></button>
+  </div>`;
+
+  h += `<div class="sec-t"><h2>À faire</h2>${td.length>4?`<button onclick="toutAFaire()">Tout voir (${td.length})</button>`:''}</div>`;
+  h += td.length ? `<div class="list">${td.slice(0,4).map(x => `<button class="item g press" data-l="${x.l}">${avIc(x.ic, x.c)}<span class="body"><span class="ttl" style="display:block">${esc(x.t)}</span><span class="sub" style="display:block">${esc(x.s)}</span></span><span class="chev">›</span></button>`).join('')}</div>`
+    : `<div class="item g">${avIc('check','var(--s-acc)')}<span class="body"><span class="ttl" style="display:block">Rien d'urgent</span><span class="sub" style="display:block">Les relances apparaîtront ici après 14 jours sans réponse.</span></span></div>`;
+
+  h += `<div class="sec-t"><h2>Offres à regarder</h2><button data-go="offres">Tout voir</button></div>`;
+  h += nOff.length ? `<div class="hscroll">${nOff.slice(0,8).map(o => `
+      <button class="ocard g press" data-o="${o.ligne}">
+        <span class="l1" style="width:100%"><span class="sub" style="margin:0">${esc(o.entreprise)}</span>${o.statut==='Nouvelle'?'<span class="dotnew"></span>':'<span class="pill" style="--c:var(--s-att)">⭐</span>'}</span>
+        <span class="ttl wrap" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(o.poste)}</span>
+        <span class="tags"><span class="tag">${esc(DOM_COURT(o.domaine))}</span><span class="tag light">${esc(o.ville)}</span></span>
+      </button>`).join('')}</div>`
+    : `<div class="item g">${avIc('search','var(--t-butter-i)')}<span class="body"><span class="ttl" style="display:block">Pas de nouvelle offre</span><span class="sub" style="display:block">La veille passe chaque matin vers 7h45.</span></span></div>`;
+
+  if(ns.length){
+    h += `<div class="sec-t"><h2>Dernières alertes</h2><button data-go="alertes">Tout voir</button></div><div class="list">${ns.slice(0,2).map((n,i)=>notifHTML(n,i,i<nonLues)).join('')}</div>`;
+  }
+  return h;
 }
-function tuile(id){
-  if(id==='agent'||id==='manuel'||id==='alertes'||id==='offres') return aller(id);
-  if(id==='stats') return aller('synthese');
-  let titre, items;
-  if(id==='entretiens'){
-    titre = 'Entretiens';
-    items = data.candidatures.filter(c=>c.statut==='Entretien planifié').map(c=>({c:'var(--s-ent)', t:c.entreprise + (c.dateEntretien?' — '+c.dateEntretien:''), l:c.ligne}));
-  } else { titre = 'À faire'; items = todos(); }
-  $('#sheetBody').innerHTML = `<h2>${titre}</h2><div style="margin-top:10px">${items.length ? items.map(x=>`<div class="mini" data-l="${x.l}"><span class="dot" style="--c:${x.c};margin-top:0"></span><span class="ent" style="font-weight:500;white-space:normal">${esc(x.t)}</span><span style="color:var(--muted)">›</span></div>`).join('') : '<div class="hint">Rien pour le moment.</div>'}</div><button class="btn" onclick="fermer()">Fermer</button>`;
-  $('#sheetBody').querySelectorAll('.mini').forEach(m => m.onclick = () => detail(+m.dataset.l));
+function toutAFaire(){
+  const items = todos();
+  $('#sheetBody').innerHTML = `<h2>À faire</h2><div class="list" style="margin-top:14px">${items.map(x => `<button class="item g press" data-l="${x.l}">${avIc(x.ic, x.c)}<span class="body"><span class="ttl" style="display:block">${esc(x.t)}</span><span class="sub" style="display:block">${esc(x.s)}</span></span><span class="chev">›</span></button>`).join('')}</div><button class="btn sec" onclick="fermer()">Fermer</button>`;
+  $('#sheetBody').querySelectorAll('[data-l]').forEach(m => m.onclick = () => detail(+m.dataset.l));
   ouvrir();
 }
 
-// --- offres de stage ---
+/* ---------- candidatures ---------- */
+function candsHTML(){
+  const q = recherche.toLowerCase();
+  let rows = cands().filter(c => (filtre==='Tous'||c.statut===filtre) &&
+    (!q || [c.entreprise,c.ville,c.poste,c.contact,c.notes].join(' ').toLowerCase().includes(q)));
+  rows.sort((a,b) => (parseDate(b.date)||0) - (parseDate(a.date)||0));
+  if(!rows.length) return `<div class="empty"><span class="big">📭</span>Aucune candidature${filtre!=='Tous'||q?' pour ce filtre':''}.</div>`;
+  return `<div class="count">${rows.length} candidature${rows.length>1?'s':''}</div><div class="list">` + rows.map(c => {
+    const st = ST[c.statut] || {c:'var(--muted)', court:c.statut||'—'};
+    const rep = derniereReponse(c).replace(/^R[ée]ponse du \d{2}\/\d{2}\/\d{4}\s*:\s*/i,'');
+    const sous = [estAgent(c) ? 'Cold mail' : c.poste, c.ville].filter(Boolean).join(' · ');
+    return `<button class="item g press" data-l="${c.ligne}">${avatar(c.entreprise)}
+      <span class="body">
+        <span class="l1"><span class="ttl">${esc(c.entreprise)}</span><span class="when">${esc(relatif(c.date))}</span></span>
+        <span class="l1" style="margin-top:2px"><span class="sub">${esc(sous)}</span><span class="pill" style="--c:${st.c}">${esc(st.court)}</span></span>
+        ${rep ? `<span class="rep" style="display:-webkit-box">${esc(rep)}</span>` : ''}
+      </span></button>`;
+  }).join('') + '</div>';
+}
+function detail(ligne){
+  const c = data.candidatures.find(x=>x.ligne===ligne); if(!c) return;
+  const kv = [['Poste', c.poste], ['Ville', c.ville], ['Envoyée le', c.date ? `${c.date} (${relatif(c.date)})` : ''],
+    ['Documents', c.documents], ['Entretien', [c.entretien==='Oui'?'Oui':'', c.dateEntretien].filter(Boolean).join(' — ')],
+    ['Relance', c.relance], ['Contact', c.contact], ['Source', estAgent(c) ? 'Cold mail de l\'agent' : 'Candidature personnelle']].filter(x => x[1]);
+  const segs = segments(c.notes);
+  const mail = email(c);
+  const relance = mail && ['Candidature envoyée','En attente','Relance'].includes(c.statut);
+  $('#sheetBody').innerHTML = `<div class="shead">${avatar(c.entreprise)}<h2 class="sel">${esc(c.entreprise)}</h2></div>
+    <div class="lbl">Statut</div>
+    <div class="stgrid">${STATUTS.map(s => `<button style="--c:var(${s[1]})" class="${s[0]===c.statut?'on':''}" data-st="${esc(s[0])}">${s[2]}</button>`).join('')}</div>
+    <dl class="kv sel">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${segs.length ? `<div class="lbl">Historique</div><div class="hist sel">${segs.map(s=>`<div>${esc(s)}</div>`).join('')}</div>` : ''}
+    ${relance ? `<button class="btn" id="d-relance">✉️ Préparer une relance</button>` : ''}
+    <div class="row2">
+      ${c.lien ? `<a class="btn sec" href="${esc(c.lien)}" target="_blank" rel="noopener">Voir l'annonce</a>` : ''}
+      ${mail ? `<a class="btn sec" href="mailto:${esc(mail)}">Écrire</a>` : ''}
+    </div>
+    <button class="btn sec" onclick="fermer()">Fermer</button>`;
+  $('#sheetBody').querySelectorAll('.stgrid button').forEach(b => b.onclick = () => statutCand(c, b.dataset.st));
+  const r = $('#d-relance'); if(r) r.onclick = () => relancer(c, mail);
+  ouvrir();
+}
+function relancer(c, mail){
+  const d = c.date ? ` du ${c.date}` : '';
+  const objet = estAgent(c) ? 'Relance – Recherche de stage – Étudiant en Master Finance' : `Relance – Candidature ${c.poste || 'stage'}`;
+  const corps = `Madame, Monsieur,\n\nJe me permets de revenir vers vous au sujet de ma candidature${d} pour un stage en finance à partir d'avril 2027${c.poste && !estAgent(c) ? ` (${c.poste})` : ''}.\n\nToujours très motivé à l'idée de rejoindre ${c.entreprise}, je reste à votre disposition pour un échange et peux vous renvoyer mon CV si besoin.\n\nBien cordialement,\n${SIGNATURE}`;
+  location.href = `mailto:${mail}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`;
+  setTimeout(() => {
+    $('#sheetBody').insertAdjacentHTML('beforeend', '');
+    toast('Relance envoyée ? Marque-la pour suivre la date.', null);
+    const b = $('#d-relance'); if(b){ b.textContent = '✅ Marquer comme relancée'; b.onclick = () => statutCand(c, 'Relance', true); }
+  }, 900);
+}
+async function statutCand(c, statut, relance){
+  if(c.statut === statut && !relance) return;
+  const avant = c.statut, avantRel = c.relance; vibre();
+  c.statut = statut; if(relance) c.relance = new Date().toLocaleDateString('fr-FR');
+  fermer(); renderTools(); render();
+  toast(`${c.entreprise} → ${ST[statut].court}`, () => statutCand(c, avant, false));
+  try{
+    const j = await api({action:'statutCandidature', ligne:c.ligne, statut, relance: relance ? 1 : ''});
+    if(!j.ok) throw new Error(j.erreur||'Erreur');
+  }catch(e){
+    c.statut = avant; c.relance = avantRel; renderTools(); render();
+    toast('Impossible d\'enregistrer : ' + e.message);
+  }
+}
+
+/* ---------- offres ---------- */
+const FILTRES_OFFRE = ['À voir','Nouvelle','Intéressé','Postulé','Ignorée'];
+const LIB_OFFRE = {'À voir':'À voir','Nouvelle':'Nouvelles','Intéressé':'⭐ Intéressé','Postulé':'Postulé','Ignorée':'Ignorées'};
 const DOM_COURT = d => /M&A|equity|march/i.test(d) ? 'M&A · PE' : /patrimoine|banque/i.test(d) ? 'Patrimoine · banque' : (d||'');
 const ST_OFFRE = {'Nouvelle':'var(--accent)','Intéressé':'var(--s-att)','Postulé':'var(--s-acc)','Ignorée':'var(--muted)','Expirée':'var(--muted)'};
 function offresNouvelles(){ return (data?.offres||[]).filter(o => o.statut==='Nouvelle'); }
+function trouverOffre(l){ return (data?.offres||[]).find(x=>x.ligne===l); }
 function offresHTML(){
   const q = recherche.toLowerCase();
   let rows = (data.offres||[]).filter(o => (filtre==='À voir' ? ['Nouvelle','Intéressé'].includes(o.statut) : o.statut===filtre) &&
     (!q || [o.entreprise,o.poste,o.ville,o.domaine,o.resume].join(' ').toLowerCase().includes(q)));
-  if(!rows.length) return `<div class="empty">${filtre==='À voir' && !q ? 'Aucune offre à regarder pour l\'instant.<br>L\'agent en cherche de nouvelles chaque matin.' : 'Aucune offre pour ce filtre.'}</div>`;
-  return `<div class="count">${rows.length} offre${rows.length>1?'s':''}</div><div class="olist">` + rows.map(o => `
-    <div class="orow" data-o="${o.ligne}">
-      <div class="otop"><span class="otitle">${esc(o.poste)}</span>${o.statut!=='Nouvelle' ? `<span class="pill" style="--c:${ST_OFFRE[o.statut]||'var(--muted)'}">${esc(o.statut)}</span>` : '<span class="dotnew"></span>'}</div>
-      <div class="meta">${esc([o.entreprise, o.ville].filter(Boolean).join(' · '))}</div>
-      <div class="otags"><span class="tag">${esc(DOM_COURT(o.domaine))}</span>${o.debut ? `<span class="tag">${esc(o.debut)}</span>` : ''}<span class="tag light">trouvée ${esc(court(o.trouvee))}</span></div>
+  if(!rows.length) return `<div class="empty"><span class="big">🔎</span>${filtre==='À voir' && !q ? 'Aucune offre à regarder pour l\'instant.<br>La veille en cherche de nouvelles chaque matin.' : 'Aucune offre pour ce filtre.'}</div>`;
+  return `<div class="count">${rows.length} offre${rows.length>1?'s':''}</div><div class="list">` + rows.map(o => `
+    <div class="item g press" data-o="${o.ligne}" style="display:block">
+      <div class="l1"><span class="sub" style="margin:0">${esc([o.entreprise, o.ville].filter(Boolean).join(' · '))}</span>${o.statut==='Nouvelle' ? '<span class="dotnew"></span>' : `<span class="pill" style="--c:${ST_OFFRE[o.statut]||'var(--muted)'}">${esc(o.statut)}</span>`}</div>
+      <div class="ttl wrap" style="margin-top:3px">${esc(o.poste)}</div>
+      <div class="tags"><span class="tag">${esc(DOM_COURT(o.domaine))}</span>${o.debut ? `<span class="tag light">${esc(o.debut)}</span>` : ''}<span class="tag light">${esc(relatif(o.publiee||o.trouvee))}</span></div>
+      ${['Nouvelle','Intéressé'].includes(o.statut) ? `<div class="qa">
+        <button class="star ${o.statut==='Intéressé'?'on':''}" data-ol="${o.ligne}" data-s="Intéressé">⭐ ${o.statut==='Intéressé'?'Intéressé':'Garder'}</button>
+        <button data-ol="${o.ligne}" data-s="Ignorée">✕ Ignorer</button>
+      </div>` : ''}
     </div>`).join('') + '</div>';
 }
 function detailOffre(ligne){
-  const o = (data.offres||[]).find(x=>x.ligne===ligne); if(!o) return;
-  const kv = [['Entreprise',o.entreprise],['Lieu',o.ville],['Domaine',o.domaine],['Début / durée',o.debut],['Publiée le',o.publiee],['Trouvée le',o.trouvee],['Source',o.source],['Statut',o.statut]].filter(x=>x[1]);
-  $('#sheetBody').innerHTML = `<h2>${esc(o.poste)}</h2>
-    <dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-    ${o.resume ? `<p style="font-size:14.5px;margin:0 0 6px">${esc(o.resume)}</p>` : ''}
+  const o = trouverOffre(ligne); if(!o) return;
+  const kv = [['Entreprise',o.entreprise],['Lieu',o.ville],['Domaine',o.domaine],['Début / durée',o.debut],['Publiée',o.publiee ? `${o.publiee} (${relatif(o.publiee)})` : ''],['Source',o.source],['Statut',o.statut]].filter(x=>x[1]);
+  $('#sheetBody').innerHTML = `<h2 class="sel">${esc(o.poste)}</h2>
+    <div class="tags"><span class="tag">${esc(DOM_COURT(o.domaine))}</span><span class="tag light">${esc(o.ville)}</span></div>
+    ${o.resume ? `<p class="sel" style="font-size:15px;margin:14px 0 0;line-height:1.45">${esc(o.resume)}</p>` : ''}
+    <dl class="kv sel">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${o.lien ? `<a class="btn" href="${esc(o.lien)}" target="_blank" rel="noopener">Voir l'annonce</a>` : ''}
     <div class="acts">
-      <button class="btn sec" data-s="Intéressé">⭐ Intéressé</button>
-      <button class="btn sec" data-s="Postulé">✅ J'ai postulé</button>
-      <button class="btn sec" data-s="Ignorée">Ignorer</button>
+      <button class="btn sec" data-s="Intéressé">⭐ Garder</button>
+      <button class="btn sec" data-s="Postulé">✅ Postulé</button>
+      <button class="btn sec" data-s="Ignorée">✕ Ignorer</button>
     </div>
-    <div class="hint" id="o-state">« J'ai postulé » l'ajoute aussi à tes candidatures.</div>`;
-  $('#sheetBody').querySelectorAll('.acts button').forEach(b => b.onclick = () => statutOffre(o, b.dataset.s));
+    <div class="hint">« Postulé » l'ajoute aussi à tes candidatures.</div>`;
+  $('#sheetBody').querySelectorAll('.acts button').forEach(b => b.onclick = () => { fermer(); statutOffre(o, b.dataset.s); });
   ouvrir();
 }
 async function statutOffre(o, statut){
-  const s = $('#o-state'); s.textContent = 'Enregistrement…';
+  const avant = o.statut; vibre();
+  o.statut = statut; renderTools(); render();
+  const msg = {'Intéressé':'Offre gardée ⭐','Ignorée':'Offre ignorée','Postulé':'Marquée comme postulée ✅','Nouvelle':'Remise dans les nouvelles'}[statut] || 'Enregistré';
+  toast(msg, statut==='Postulé' ? null : () => statutOffre(o, avant));
   try{
-    const r = await fetch(cfg.url + (cfg.url.includes('?')?'&':'?') + 'code=' + encodeURIComponent(cfg.code) + '&action=statutOffre&ligne=' + o.ligne + '&statut=' + encodeURIComponent(statut));
-    const j = await r.json();
+    const j = await api({action:'statutOffre', ligne:o.ligne, statut});
     if(!j.ok) throw new Error(j.erreur||'Erreur');
-    o.statut = statut;
-    s.textContent = statut==='Postulé' ? (j.ajouteeAuxCandidatures ? 'Ajoutée à tes candidatures ✅' : 'Marquée comme postulée ✅') : 'Enregistré ✅';
-    setTimeout(() => { fermer(); charger(); }, 700);
-  }catch(e){ s.textContent = 'Impossible d\'enregistrer : ' + e.message; }
+    if(statut==='Postulé'){ if(j.ajouteeAuxCandidatures) toast('Ajoutée à tes candidatures ✅'); charger(); }
+  }catch(e){ o.statut = avant; renderTools(); render(); toast('Impossible d\'enregistrer : ' + e.message); }
 }
 
+/* ---------- alertes ---------- */
+function notifHTML(n, i, nonLue){
+  const off = /^Offres? de stage/i.test(n.titre);
+  const ent = /entretien/i.test(n.titre + n.message);
+  const ic = off ? avIc('search','var(--t-butter-i)') : ent ? avIc('cal','var(--s-ent)') : avIc('bell','var(--t-rose-i)');
+  const d = parseDate(n.date);
+  const h = d ? d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '';
+  return `<button class="notif g press ${nonLue?'unread':''}" data-n="${i}">${ic}<span class="body">
+    <span class="l1"><span class="ttl">${esc(n.titre)}</span><span class="when">${esc(d && ecartJours(d)===0 ? h : relatif(n.date))}</span></span>
+    <p>${esc(n.message)}</p></span></button>`;
+}
 function alertesHTML(){
   const ns = data.notifications||[];
-  store.set('lues', ns.length);
-  setTimeout(()=>{ $('#badge').hidden = true; }, 0);
-  if(!ns.length) return '<div class="empty">Aucune alerte pour l\'instant.<br>L\'agent en ajoutera ici à chaque nouvelle réponse.</div>';
-  return ns.map(n => `<div class="notif"><div class="t">${esc(n.titre)}</div><div class="d">${esc(n.date)}${n.entreprise?' · '+esc(n.entreprise):''}</div><p>${esc(n.message)}</p></div>`).join('');
+  const nonLues = Math.max(0, ns.length - store.get('lues',0));
+  setTimeout(() => { store.set('lues', ns.length); majEntete(); }, 1500);
+  if(!ns.length) return '<div class="empty"><span class="big">🔔</span>Aucune alerte pour l\'instant.<br>Les agents en ajouteront ici à chaque nouveauté.</div>';
+  let h = '', jourCourant = '';
+  ns.forEach((n, i) => {
+    const d = parseDate(n.date); const lj = d ? libJour(d) : 'Plus ancien';
+    if(lj !== jourCourant){ h += `<div class="day">${esc(lj)}</div>`; jourCourant = lj; }
+    h += `<div style="margin-bottom:9px">${notifHTML(n, i, i < nonLues)}</div>`;
+  });
+  return h;
 }
-
-function detail(ligne){
-  const c = data.candidatures.find(x=>x.ligne===ligne); if(!c) return;
-  const st = ST[c.statut] || {c:'var(--muted)', court:c.statut};
-  const kv = [['Statut', `<span class="pill" style="--c:${st.c}">${esc(c.statut||'—')}</span>`],
-    ['Poste', esc(c.poste)], ['Ville', esc(c.ville)], ['Candidature', esc(c.date)],
-    ['Documents', esc(c.documents)], ['Entretien', esc([c.entretien, c.dateEntretien].filter(Boolean).join(' — '))],
-    ['Relance', esc(c.relance)], ['Contact', esc(c.contact)], ['Envoyé par', esc(c.source)]]
-    .filter(x => x[1] && x[1] !== '<span class="pill" style="--c:undefined">—</span>');
-  const segs = segments(c.notes);
-  const mail = email(c);
-  $('#sheetBody').innerHTML = `<h2>${esc(c.entreprise)}</h2>
-    <dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-    ${segs.length ? `<h3 style="margin:16px 0 6px;font-size:15px">Historique</h3><div class="hist">${segs.map(s=>`<div>${esc(s)}</div>`).join('')}</div>` : ''}
-    ${c.lien ? `<a class="btn sec" href="${esc(c.lien)}" target="_blank" rel="noopener">Voir l'annonce</a>` : ''}
-    ${mail ? `<a class="btn sec" href="mailto:${esc(mail)}">Écrire à ${esc(mail)}</a>` : ''}
-    <button class="btn" onclick="fermer()">Fermer</button>`;
+function ouvrirAlerte(i){
+  const n = (data.notifications||[])[i]; if(!n) return;
+  if(/^Offres? de stage/i.test(n.titre)) return aller('offres');
+  const nom = String(n.entreprise||'').toLowerCase();
+  const c = nom && data.candidatures.find(c => nom.includes(String(c.entreprise).toLowerCase()) || String(c.entreprise).toLowerCase().includes(nom));
+  if(c) return detail(c.ligne);
+  $('#sheetBody').innerHTML = `<h2>${esc(n.titre)}</h2><div class="hint">${esc(n.date)}</div><p class="sel" style="white-space:pre-wrap;font-size:15px">${esc(n.message)}</p><button class="btn sec" onclick="fermer()">Fermer</button>`;
   ouvrir();
 }
 
+/* ---------- statistiques ---------- */
+function statsHTML(){
+  const all = data.candidatures, ag = all.filter(estAgent), ma = all.filter(c=>!estAgent(c));
+  const n = (s, l=all) => l.filter(c=>c.statut===s).length;
+  const rep = l => l.filter(aRepondu).length;
+  const taux = l => l.length ? Math.round(rep(l)*100/l.length) : 0;
+  const ent = n('Entretien planifié') + n('Candidature acceptée');
+  let h = `<div class="kpis">
+    <div class="kpi g"><b>${all.length}</b><span>Envoyées</span></div>
+    <div class="kpi g" style="--c:var(--s-att)"><b>${taux(all)}%</b><span>Taux de réponse</span></div>
+    <div class="kpi g" style="--c:var(--s-ent)"><b>${ent}</b><span>Entretiens</span></div>
+  </div>`;
+  const etapes = [['Envoyées', all.length, 'var(--s-env)'], ['Réponses', rep(all), 'var(--s-att)'], ['Entretiens', ent, 'var(--s-ent)'], ['Acceptées', n('Candidature acceptée'), 'var(--s-acc)']];
+  const max = Math.max(1, all.length);
+  h += `<div class="card g"><h3>Entonnoir</h3><div class="funnel">${etapes.map(([l,v,c]) => `<div class="fstep"><span class="fb" style="--c:${c};width:${Math.max(14, v*100/max)}%">${v}</span><span style="color:var(--muted)">${l}</span></div>`).join('')}</div></div>`;
+  const mx = Math.max(1, ...STATUTS.map(s=>n(s[0])));
+  h += `<div class="card g"><h3>Par statut</h3>${STATUTS.map(s => `<div class="bar"><span>${s[2]}</span><div class="track"><div class="fill" style="--c:var(${s[1]});width:${n(s[0])*100/mx}%"></div></div><b style="text-align:right">${n(s[0])}</b></div>`).join('')}</div>`;
+  h += `<div class="card g"><h3>Cold mails ou candidatures perso ?</h3>
+    <div class="bar"><span>Cold mails</span><div class="track"><div class="fill" style="--c:var(--accent);width:${taux(ag)}%"></div></div><b style="text-align:right">${taux(ag)}%</b></div>
+    <div class="bar"><span>Les miennes</span><div class="track"><div class="fill" style="--c:var(--s-ent);width:${taux(ma)}%"></div></div><b style="text-align:right">${taux(ma)}%</b></div>
+    <div class="hint">Taux de réponse : ${rep(ag)} sur ${ag.length} cold mails, ${rep(ma)} sur ${ma.length} candidatures perso.</div></div>`;
+  const offres = data.offres||[];
+  if(offres.length){
+    const no = s => offres.filter(o=>o.statut===s).length;
+    h += `<div class="card g"><h3>Veille des offres</h3><div class="hint" style="margin:0">${offres.length} offre${offres.length>1?'s':''} trouvée${offres.length>1?'s':''} · ${no('Postulé')} postulée${no('Postulé')>1?'s':''} · ${no('Intéressé')} gardée${no('Intéressé')>1?'s':''} · ${no('Ignorée')} ignorée${no('Ignorée')>1?'s':''}</div></div>`;
+  }
+  return h;
+}
+
+/* ---------- réglages ---------- */
 function configHTML(premier){
-  return `<div class="card">
+  return `<div class="card g">
     <h3>${premier ? 'Bienvenue 👋' : 'Réglages'}</h3>
     ${premier ? '<div class="hint">Colle les 3 infos données par Claude. Elles restent sur ce téléphone.</div>' : ''}
     <label>Adresse du script (finit par /exec)</label><input class="f" id="c-url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off">
@@ -441,19 +613,20 @@ function configHTML(premier){
     <label>OneSignal App ID</label><input class="f" id="c-os" value="${esc(cfg.onesignal)}" autocapitalize="off" autocorrect="off">
     <button class="btn" id="c-save">Enregistrer</button>
     <button class="btn sec" id="c-push">Activer les notifications</button>
-    <div class="hint" id="c-state"></div>
+    <div class="hint" id="c-msg"></div>
+    <details><summary>Diagnostic ›</summary><div class="hint" id="c-state"></div></details>
   </div>`;
 }
 function bindConfig(){
   $('#c-save').onclick = () => {
     cfg = {url:$('#c-url').value.trim(), code:$('#c-code').value.trim(), onesignal:$('#c-os').value.trim()};
-    store.set('cfg', cfg); fermer(); initPush(); charger();
+    store.set('cfg', cfg); fermer(); initPush(); charger(); toast('Réglages enregistrés');
   };
   $('#c-push').onclick = activerPush;
   etatPush();
 }
 
-// --- feuille du bas : ouverture, fermeture, glisser vers le bas ---
+/* ---------- feuille du bas ---------- */
 const sheet = $('#sheet'), voile = $('#bg');
 function ouvrir(){ sheet.scrollTop = 0; sheet.style.transform = ''; voile.style.opacity = ''; sheet.classList.add('open'); voile.classList.add('open'); document.body.classList.add('lock'); }
 function fermer(){ sheet.classList.remove('open'); voile.classList.remove('open'); document.body.classList.remove('lock'); }
@@ -468,15 +641,11 @@ voile.onclick = fermer;
     sheet.style.transform = ''; voile.style.opacity = '';
     y0 = null; tire = false; dy = 0;
   };
-  sheet.addEventListener('touchstart', e => {
-    if(!sheet.classList.contains('open') || e.touches.length > 1) return;
-    y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); tire = false;
-  }, {passive:true});
+  sheet.addEventListener('touchstart', e => { if(!sheet.classList.contains('open') || e.touches.length > 1) return; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); tire = false; }, {passive:true});
   sheet.addEventListener('touchmove', e => {
     if(y0 === null) return;
     dy = e.touches[0].clientY - y0;
     if(!tire){
-      // on ne tire la feuille que si on descend alors que son contenu est tout en haut
       if(dy <= 0 || sheet.scrollTop > 0){ if(dy < 0 || sheet.scrollTop > 0) y0 = null; return; }
       tire = true; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
       sheet.style.transition = 'none'; voile.style.transition = 'none';
@@ -486,27 +655,55 @@ voile.onclick = fermer;
     sheet.style.transform = `translateY(${d}px)`;
     voile.style.opacity = String(Math.max(0, 1 - d / 400));
   }, {passive:false});
-  sheet.addEventListener('touchend', fin);
-  sheet.addEventListener('touchcancel', fin);
+  sheet.addEventListener('touchend', fin); sheet.addEventListener('touchcancel', fin);
 })();
 
-// --- données ---
-async function charger(){
-  if(!cfg.url || !cfg.code){ render(); return; }
-  $('#refresh').classList.add('spin');
-  try{
-    const r = await fetch(cfg.url + (cfg.url.includes('?')?'&':'?') + 'code=' + encodeURIComponent(cfg.code) + '&t=' + Date.now());
-    const j = await r.json();
-    if(!j.ok) throw new Error(j.erreur || 'Réponse invalide');
-    data = j; store.set('data', j); erreur = '';
-  }catch(e){
-    erreur = (data ? 'Hors ligne — dernières données affichées. ' : 'Impossible de charger : ') + e.message;
-  }
-  $('#refresh').classList.remove('spin');
-  renderChips(); render();
-}
+/* ---------- tirer pour actualiser ---------- */
+(() => {
+  const ptr = $('#ptr'), fleche = ptr.querySelector('svg');
+  let y0 = null, d = 0;
+  addEventListener('touchstart', e => { if(scrollY <= 0 && !sheet.classList.contains('open') && !e.target.closest('nav,.hscroll,.chips')) { y0 = e.touches[0].clientY; d = 0; } }, {passive:true});
+  addEventListener('touchmove', e => {
+    if(y0 === null) return;
+    d = e.touches[0].clientY - y0;
+    if(d <= 0 || scrollY > 0){ ptr.style.height = '0'; return; }
+    ptr.style.transition = 'none';
+    ptr.style.height = Math.min(64, d * .45) + 'px';
+    fleche.style.transform = d > 140 ? 'rotate(180deg)' : '';
+  }, {passive:true});
+  addEventListener('touchend', () => {
+    if(y0 === null) return;
+    ptr.style.transition = '';
+    if(d > 140){ vibre(); ptr.style.height = '44px'; charger().finally(() => { ptr.style.height = '0'; }); }
+    else ptr.style.height = '0';
+    fleche.style.transform = ''; y0 = null;
+  });
+})();
 
-// --- notifications (OneSignal) ---
+/* ---------- données ---------- */
+function api(params){
+  const qs = Object.entries(Object.assign({code: cfg.code}, params)).filter(([,v]) => v!=='' && v!=null).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
+  return fetch(cfg.url + (cfg.url.includes('?')?'&':'?') + qs).then(r => r.json());
+}
+let chargement = null;
+function charger(){
+  if(!cfg.url || !cfg.code){ render(); return Promise.resolve(); }
+  if(chargement) return chargement;
+  $('#refresh').classList.add('spin');
+  chargement = api({t: Date.now()}).then(j => {
+    if(!j.ok) throw new Error(j.erreur || 'Réponse invalide');
+    data = j; majLe = Date.now(); store.set('data', j); store.set('majLe', majLe); erreur = ''; horsLigne = false;
+  }).catch(e => {
+    if(data){ horsLigne = true; erreur = ''; } else erreur = 'Impossible de charger : ' + e.message;
+  }).finally(() => {
+    $('#refresh').classList.remove('spin'); chargement = null;
+    renderTools(); render();
+  });
+  return chargement;
+}
+setInterval(() => { if(document.visibilityState==='visible') majEntete(); }, 30000);
+
+/* ---------- notifications (OneSignal) ---------- */
 let osPret = false, osErreur = '';
 function initPush(){
   if(!cfg.onesignal || osPret) return;
@@ -514,11 +711,10 @@ function initPush(){
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async OneSignal => {
     try{
-      await OneSignal.init({ appId: cfg.onesignal,
-        serviceWorkerPath: base.slice(1) + 'OneSignalSDKWorker.js',
-        serviceWorkerParam: { scope: base } });
+      await OneSignal.init({ appId: cfg.onesignal, serviceWorkerPath: base.slice(1) + 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: base } });
       osPret = true; osErreur = '';
       OneSignal.Notifications.addEventListener('foregroundWillDisplay', () => charger());
+      OneSignal.Notifications.addEventListener('click', () => { aller('alertes'); charger(); });
       OneSignal.User.PushSubscription.addEventListener('change', () => etatPush());
     }catch(e){ osErreur = 'Init OneSignal : ' + (e && e.message || e); console.warn(e); }
     etatPush();
@@ -526,13 +722,10 @@ function initPush(){
 }
 function estInstallee(){ return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
 async function activerPush(){
-  const s = $('#c-state');
-  if(!estInstallee()){
-    s.textContent = 'Ouvre d\'abord l\'app depuis l\'icône de l\'écran d\'accueil (Safari → Partager → Sur l\'écran d\'accueil).'; return;
-  }
+  const s = $('#c-msg');
+  if(!estInstallee()){ s.textContent = 'Ouvre d\'abord l\'app depuis l\'icône de l\'écran d\'accueil (Safari → Partager → Sur l\'écran d\'accueil).'; return; }
   if(!('Notification' in window)){ s.textContent = 'Cet iPhone ne gère pas les notifications web (il faut iOS 16.4 ou plus).'; return; }
   if(!cfg.onesignal){ s.textContent = 'Renseigne d\'abord l\'App ID OneSignal puis Enregistrer.'; return; }
-  // Demande iOS lancée directement par le toucher (obligatoire sur iPhone)
   let perm;
   try{ perm = await Notification.requestPermission(); }catch(e){ s.textContent = 'Erreur iOS : ' + e.message; return; }
   if(perm !== 'granted'){ etatPush(); return; }
@@ -547,27 +740,32 @@ async function activerPush(){
   });
 }
 function etatPush(){
-  const s = $('#c-state'); if(!s) return;
+  const s = $('#c-state'), m = $('#c-msg'); if(!s) return;
   const p = ('Notification' in window) ? Notification.permission : 'non pris en charge';
   let id = '', opt = false;
   try{ id = window.OneSignal?.User?.PushSubscription?.id || ''; opt = !!window.OneSignal?.User?.PushSubscription?.optedIn; }catch(e){}
-  let msg = p==='granted' && id && opt ? '🔔 Notifications activées.' :
+  const msg = p==='granted' && id && opt ? '🔔 Notifications activées.' :
             p==='denied' ? 'Notifications refusées : Réglages iPhone → Notifications → Suivi Stage → Autoriser.' :
             p==='granted' ? 'Autorisé par iOS, inscription OneSignal pas encore confirmée.' : '';
-  const diag = `Diagnostic — app installée : ${estInstallee()?'oui':'non'} · autorisation : ${p} · OneSignal : ${osPret?'prêt':'non chargé'} · inscrit : ${opt?'oui':'non'}${id?' ('+id.slice(0,8)+'…)':''}${osErreur?' · '+osErreur:''}`;
-  s.innerHTML = (msg ? esc(msg) + '<br>' : '') + `<span style="font-size:11.5px;opacity:.8">${esc(diag)}</span>`;
+  if(m && msg) m.textContent = msg;
+  s.textContent = `App installée : ${estInstallee()?'oui':'non'} · autorisation : ${p} · OneSignal : ${osPret?'prêt':'non chargé'} · inscrit : ${opt?'oui':'non'}${id?' ('+id.slice(0,8)+'…)':''}${osErreur?' · '+osErreur:''}`;
 }
 
-// --- navigation ---
-function aller(v){ vue = v; filtre = v==='offres' ? 'À voir' : 'Tous'; renderChips(); render(); scrollTo(0,0); }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => aller(b.dataset.v));
+/* ---------- navigation ---------- */
+function aller(v, f, src){
+  if(v !== vue) recherche = '', $('#q').value = '';
+  vue = v; filtre = f || (v==='offres' ? 'À voir' : 'Tous');
+  if(src) source = src;
+  fermer(); renderTools(); render(true); scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { vibre(); aller(b.dataset.v); });
 $('#q').oninput = e => { recherche = e.target.value; render(); };
-$('#refresh').onclick = charger;
+$('#refresh').onclick = () => { vibre(); charger(); };
 $('#settings').onclick = () => { $('#sheetBody').innerHTML = configHTML(false); bindConfig(); ouvrir(); };
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') charger(); });
 addEventListener('scroll', () => $('#head').classList.toggle('scrolled', scrollY > 4), {passive:true});
 
-renderChips(); render(); initPush(); charger();
+renderTools(); render(); initPush(); charger();
 </script>
 </body>
 </html>

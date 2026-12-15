@@ -150,12 +150,9 @@ main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
 .donut .seg{transition:opacity 200ms var(--ease-out),stroke-width 200ms var(--ease-out)}
 .donut.focus .seg:not(.dim){stroke-width:7}
 .donut .seg.dim{opacity:.18}
-.anim .donut .seg{animation:draw 800ms var(--ease-out) var(--d,0ms) both}
-.dbig.anim .donut .seg{animation-duration:900ms;animation-delay:calc(140ms + var(--d,0ms))}
-@keyframes draw{from{stroke-dasharray:0 100}}
 .donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.05}
 .donut .ctr b{font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.donut .ctr span{font-size:11.5px;color:var(--muted);margin-top:3px}
+.donut .ctr>span{font-size:11.5px;color:var(--muted);margin-top:3px}
 .tap-hint{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .tap-hint .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent);animation:ping 1.8s var(--ease-out) 3}
 @keyframes ping{70%,100%{box-shadow:0 0 0 9px transparent}}
@@ -172,7 +169,7 @@ main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .dbig{width:210px;margin:16px auto 6px}
 .donut.xl .ctr b{font-size:40px}
-.donut.xl .ctr span{font-size:13px}
+.donut.xl .ctr>span{font-size:13px}
 .leg{display:flex;flex-direction:column;gap:2px;margin-top:12px}
 .leg button{border:0;background:none;display:grid;grid-template-columns:12px 1fr auto 46px;gap:10px;align-items:center;font-size:15px;padding:10px;border-radius:14px;text-align:left;transition:transform 120ms var(--ease-out),background 160ms}
 .leg button:active{transform:scale(.97)}
@@ -184,7 +181,7 @@ main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
 .names{font-size:13px;color:var(--muted);line-height:1.45;padding:0 10px}
 .verdict{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .kv.infos{grid-template-columns:1fr auto;margin-top:6px}.kv.infos dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.anim .donut .seg,.tap-hint .dot{animation:none}.sheet,.sheet.open,.ind,.toast{transition-duration:0s!important}}
+@media (prefers-reduced-motion:reduce){.tap-hint .dot{animation:none}.sheet,.sheet.open,.ind,.toast{transition-duration:0s!important}}
 .tiles .tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:18px;text-align:left;padding:14px 18px}
 
 /* barre d'onglets */
@@ -376,6 +373,7 @@ function render(anim){
   else h += alertesHTML();
   main.innerHTML = h;
   if(anim) main.classList.remove('fade'), void main.offsetWidth, main.classList.add('fade');
+  { const an = main.querySelector('.anim'); if(an) animerDonuts(an); }
   main.querySelectorAll('[data-l]').forEach(r => r.onclick = () => detail(+r.dataset.l));
   main.querySelectorAll('[data-o]').forEach(r => r.onclick = e => { if(!e.target.closest('.qa')) detailOffre(+r.dataset.o); });
   main.querySelectorAll('.qa button').forEach(b => b.onclick = e => { e.stopPropagation(); const o = trouverOffre(+b.dataset.ol); if(o) statutOffre(o, o.statut===b.dataset.s ? 'Nouvelle' : b.dataset.s); });
@@ -636,7 +634,7 @@ function donut(parts, big, small, cls=''){
   const segs = parts.map((p,k) => {
     if(!p.v) return '';
     const len = p.v*100/tot, l = Math.max(.01, len - gap);
-    const c = `<circle class="seg" data-k="${k}" cx="21" cy="21" r="15.9155" stroke="${p.c}" stroke-dasharray="${l} ${100-l}" stroke-dashoffset="${-pos}" style="--d:${k*90}ms"/>`;
+    const c = `<circle class="seg" data-k="${k}" cx="21" cy="21" r="15.9155" stroke="${p.c}" stroke-dasharray="${l} ${100-l}" stroke-dashoffset="${-pos}" data-l="${l}"/>`;
     pos += len; return c;
   }).join('');
   return `<div class="donut ${cls}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="bgc" cx="21" cy="21" r="15.9155"/>${segs}</svg><div class="ctr"><b>${big}</b>${small!=null?`<span>${small}</span>`:''}</div></div>`;
@@ -722,12 +720,28 @@ function statsHTML(){
 }
 let statsAnimee = false;
 
+/* Remplissage animé des camemberts : on règle les attributs SVG image par image
+   (l'animation CSS de stroke-dasharray ne marche pas dans Safari iPhone). */
+function animerDonuts(root, delai=0, duree=850){
+  const segs = [...root.querySelectorAll('.donut .seg')];
+  if(!segs.length || MOINS_ANIM) return;
+  const info = segs.map(s => ({s, l:+s.dataset.l, a:-parseFloat(s.getAttribute('stroke-dashoffset'))||0}));
+  const poser = k => { const balaye = 100 * k; info.forEach(({s,l,a}) => { const v = Math.max(0, Math.min(l, balaye - a)); s.setAttribute('stroke-dasharray', `${v} ${100 - v}`); s.style.opacity = v > 0 ? '' : '0'; }); };
+  const fin = () => poser(1);
+  poser(0);
+  const t0 = performance.now() + delai;
+  const pas = t => { const k = Math.min(1, Math.max(0, (t - t0)/duree)); poser(1 - Math.pow(1 - k, 3)); if(k < 1) requestAnimationFrame(pas); };
+  requestAnimationFrame(pas);
+  setTimeout(fin, delai + duree + 400); // filet de sécurité : toujours finir rempli
+}
+
+
 /* Fiche détaillée d'un camembert */
 function ouvrirGraphe(id){
   const x = graphes()[id]; if(!x) return;
   const tot = x.parts.reduce((a,p)=>a+p.v,0) || 1;
   $('#sheetBody').innerHTML = `<h2>${esc(x.titre)}</h2>
-    <div class="dbig anim">${donut(x.parts, `<span id="cnum">${esc(x.centre)}</span>`, x.sous, 'xl')}</div>
+    <div class="dbig">${donut(x.parts, `<span id="cnum">${esc(x.centre)}</span>`, x.sous, 'xl')}</div>
     <div class="leg big">${x.parts.map((p,i) => `<button data-i="${i}" style="--c:${p.c}"><i></i><span>${esc(p.l)}</span><b>${p.v}</b><em>${pct(p.v,tot)}%</em></button>`).join('')}</div>
     <div class="pick" id="pick" hidden></div>
     ${x.verdict ? `<div class="verdict">${esc(x.verdict)}</div>` : ''}
@@ -760,6 +774,7 @@ function ouvrirGraphe(id){
     pick.querySelectorAll('[data-pq]').forEach(e => e.onclick = () => { aller('cands', 'Tous', 'toutes'); recherche = e.dataset.pq; $('#q').value = recherche; render(); });
   });
   ouvrir();
+  animerDonuts(body.querySelector('.dbig'), 140, 900);
 }
 
 /* ---------- réglages ---------- */

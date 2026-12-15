@@ -23,6 +23,7 @@
   --t-sky:#dbe8fd; --t-sky-i:#2f6fd0; --t-lav:#e8e0fb; --t-lav-i:#7451c9; --t-mint:#d8f2e5; --t-mint-i:#23885a;
   --t-peach:#fde2d3; --t-peach-i:#c8612e; --t-butter:#faefcc; --t-butter-i:#a77b12; --t-rose:#fadde4; --t-rose-i:#c2456a;
   --blur:blur(24px) saturate(180%);
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1);
   --safe-b:env(safe-area-inset-bottom); --safe-t:env(safe-area-inset-top);
 }
 @media (prefers-color-scheme:dark){:root{
@@ -35,8 +36,9 @@
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{background:var(--bg)}
-body{margin:0;background:transparent;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;min-height:100vh;-webkit-user-select:none;user-select:none}
+html{background:var(--bg);-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+button,a{touch-action:manipulation;-webkit-touch-callout:none}
+body{margin:0;background:transparent;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;min-height:100dvh;-webkit-user-select:none;user-select:none}
 .sel{-webkit-user-select:text;user-select:text}
 body.lock{overflow:hidden}
 body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:
@@ -52,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   box-shadow:inset 0 1px 0 var(--hl),inset 0 0 0 1px var(--glass-brd),var(--shadow)}
 .g{background:var(--glass)}
-.press{transition:transform .15s ease}
+.press{transition:transform 120ms var(--ease-out)}
 .press:active{transform:scale(.97)}
 
 /* en-tête */
@@ -140,6 +142,50 @@ main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
 .fstep{display:flex;align-items:center;gap:10px;font-size:13.5px}
 .fstep .fb{height:30px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);font-weight:700;display:flex;align-items:center;padding:0 10px;min-width:40px;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;color:var(--muted);margin-top:8px}
+/* stats v3 : camemberts à ouvrir */
+.donut{position:relative;width:100%;aspect-ratio:1}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.donut circle{fill:none;stroke-width:5.4}
+.donut .bgc{stroke:color-mix(in srgb,var(--ink) 7%,transparent)}
+.donut .seg{transition:opacity 200ms var(--ease-out),stroke-width 200ms var(--ease-out)}
+.donut.focus .seg:not(.dim){stroke-width:7}
+.donut .seg.dim{opacity:.18}
+.anim .donut .seg{animation:draw 800ms var(--ease-out) var(--d,0ms) both}
+.dbig.anim .donut .seg{animation-duration:900ms;animation-delay:calc(140ms + var(--d,0ms))}
+@keyframes draw{from{stroke-dasharray:0 100}}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.05}
+.donut .ctr b{font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.donut .ctr span{font-size:11.5px;color:var(--muted);margin-top:3px}
+.tap-hint{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.tap-hint .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent);animation:ping 1.8s var(--ease-out) 3}
+@keyframes ping{70%,100%{box-shadow:0 0 0 9px transparent}}
+.tile{position:relative;border:0;border-radius:24px;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;width:100%}
+.tile .tdon{width:96px}
+.tile.big{flex-direction:row;gap:18px;text-align:left;margin-top:10px;padding:18px}
+.tile.big .tdon{width:128px;flex:none}
+.tile.big .ctr b{font-size:30px}
+.tile.big .tt b{font-size:19px}
+.tt b{display:block;font-size:15px;letter-spacing:-.01em}
+.tt span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.goic{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.goic svg{width:14px;height:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dbig{width:210px;margin:16px auto 6px}
+.donut.xl .ctr b{font-size:40px}
+.donut.xl .ctr span{font-size:13px}
+.leg{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.leg button{border:0;background:none;display:grid;grid-template-columns:12px 1fr auto 46px;gap:10px;align-items:center;font-size:15px;padding:10px;border-radius:14px;text-align:left;transition:transform 120ms var(--ease-out),background 160ms}
+.leg button:active{transform:scale(.97)}
+.leg button.on{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.leg i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.leg b{font-variant-numeric:tabular-nums}
+.leg em{font-style:normal;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right}
+.pick{margin-top:6px;animation:fd 200ms var(--ease-out) both}
+.names{font-size:13px;color:var(--muted);line-height:1.45;padding:0 10px}
+.verdict{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.kv.infos{grid-template-columns:1fr auto;margin-top:6px}.kv.infos dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.anim .donut .seg,.tap-hint .dot{animation:none}.sheet,.sheet.open,.ind,.toast{transition-duration:0s!important}}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:18px;text-align:left;padding:14px 18px}
 
 /* barre d'onglets */
 nav{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--safe-b) - 4px));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
@@ -147,16 +193,18 @@ nav{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--safe-b) - 4px
 nav button{border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;
   padding:7px 0 6px;border-radius:28px;transition:background .25s,color .25s}
 nav button svg{width:23px;height:23px}
-nav button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 1px 0 var(--hl)}
+nav button.on{color:var(--accent)}
+nav{isolation:isolate}
+.ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px - 8px)/5);border-radius:28px;background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 1px 0 var(--hl);z-index:-1;transition:transform 260ms var(--ease-drawer)}
 .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--s-ref);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 5px;min-width:16px;text-align:center}
 
 /* feuille du bas */
 .sheet-bg{position:fixed;inset:0;background:rgba(10,14,30,.30);z-index:10;opacity:0;pointer-events:none;transition:opacity .3s ease}
 .sheet-bg.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:11;background:var(--glass-strong);border-radius:32px;max-height:90vh;overflow:auto;overscroll-behavior:contain;
+.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:11;background:var(--glass-strong);border-radius:32px;max-height:90dvh;overflow:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;padding:6px 18px calc(18px + var(--safe-b));
-  transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s linear .42s}
-.sheet.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s}
+  transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform 280ms var(--ease-out),visibility 0s linear 280ms}
+.sheet.open{transform:none;visibility:visible;transition:transform 420ms var(--ease-drawer),visibility 0s}
 .grab{width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:6px auto 14px}
 .sheet h2{margin:0;font-size:22px;letter-spacing:-.015em;line-height:1.2}
 .sheet .shead{display:flex;gap:12px;align-items:center;margin-bottom:4px}
@@ -192,7 +240,7 @@ details summary::-webkit-details-marker{display:none}
 /* squelette de chargement */
 .sk{border-radius:22px;height:72px;margin-bottom:9px;background:linear-gradient(90deg,var(--glass) 25%,var(--glass-strong) 50%,var(--glass) 75%);background-size:300% 100%;animation:sk 1.3s infinite}
 @keyframes sk{to{background-position:-100% 0}}
-.fade{animation:fd .25s ease both}@keyframes fd{from{opacity:0;transform:translateY(6px)}}
+.fade{animation:fd 160ms var(--ease-out) both}@keyframes fd{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -213,7 +261,7 @@ details summary::-webkit-details-marker{display:none}
 <div class="ptr" id="ptr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
 <main id="main"></main>
 
-<nav id="nav">
+<nav id="nav"><span class="ind" id="ind"></span>
   <button data-v="accueil" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button data-v="offres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Offres<span class="badge" id="badgeOffres" hidden></span></button>
   <button data-v="cands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Candidatures</button>
@@ -309,6 +357,7 @@ function majEntete(){
   u.classList.toggle('off', horsLigne);
   u.textContent = !data ? '' : horsLigne ? `Hors ligne · données ${depuis(majLe)}` : `Mis à jour ${depuis(majLe)}`;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===vue));
+  const iv = ['accueil','offres','cands','alertes','stats'].indexOf(vue); $('#ind').style.transform = `translateX(calc(${iv} * (100% + 2px)))`;
   $('#tools').style.display = (vue==='cands'||vue==='offres') ? '' : 'none';
   const nonLues = Math.max(0, (data?.notifications||[]).length - store.get('lues', 0));
   const b = $('#badge'); b.hidden = !(nonLues > 0); b.textContent = nonLues;
@@ -331,6 +380,9 @@ function render(anim){
   main.querySelectorAll('[data-o]').forEach(r => r.onclick = e => { if(!e.target.closest('.qa')) detailOffre(+r.dataset.o); });
   main.querySelectorAll('.qa button').forEach(b => b.onclick = e => { e.stopPropagation(); const o = trouverOffre(+b.dataset.ol); if(o) statutOffre(o, o.statut===b.dataset.s ? 'Nouvelle' : b.dataset.s); });
   main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => aller(b.dataset.go, b.dataset.f, b.dataset.src));
+  main.querySelectorAll('[data-chart]').forEach(b => b.onclick = () => ouvrirGraphe(b.dataset.chart));
+  main.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => aller('cands', b.dataset.pf, 'toutes'));
+  main.querySelectorAll('[data-po]').forEach(b => b.onclick = () => aller('offres', b.dataset.po));
   main.querySelectorAll('[data-n]').forEach(b => b.onclick = () => ouvrirAlerte(+b.dataset.n));
 }
 
@@ -575,32 +627,139 @@ function ouvrirAlerte(i){
 }
 
 /* ---------- statistiques ---------- */
-function statsHTML(){
+/* ---------- statistiques (v3 : camemberts à ouvrir) ---------- */
+const GRIS = 'color-mix(in srgb,var(--ink) 13%,transparent)';
+const MOINS_ANIM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function donut(parts, big, small, cls=''){
+  const tot = parts.reduce((a,p)=>a+p.v,0) || 1, gap = parts.filter(p=>p.v).length > 1 ? .8 : 0;
+  let pos = 0;
+  const segs = parts.map((p,k) => {
+    if(!p.v) return '';
+    const len = p.v*100/tot, l = Math.max(.01, len - gap);
+    const c = `<circle class="seg" data-k="${k}" cx="21" cy="21" r="15.9155" stroke="${p.c}" stroke-dasharray="${l} ${100-l}" stroke-dashoffset="${-pos}" style="--d:${k*90}ms"/>`;
+    pos += len; return c;
+  }).join('');
+  return `<div class="donut ${cls}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="bgc" cx="21" cy="21" r="15.9155"/>${segs}</svg><div class="ctr"><b>${big}</b>${small!=null?`<span>${small}</span>`:''}</div></div>`;
+}
+function delaiReponse(c){
+  const m = segments(c.notes).map(s => s.match(/^R[ée]ponse du (\d{2}\/\d{2}\/\d{4})/i)).find(Boolean);
+  const a = parseDate(c.date), b = m && parseDate(m[1]);
+  return a && b && b >= a ? Math.round((b - a)/864e5) : null;
+}
+const pct = (v, t) => t ? Math.round(v*100/t) : 0;
+const pl = (n, s, p) => n > 1 ? (p || s + 's') : s;
+
+/* Chaque camembert : sa tuile (épurée) et sa fiche détaillée */
+function graphes(){
   const all = data.candidatures, ag = all.filter(estAgent), ma = all.filter(c=>!estAgent(c));
   const n = (s, l=all) => l.filter(c=>c.statut===s).length;
-  const rep = l => l.filter(aRepondu).length;
-  const taux = l => l.length ? Math.round(rep(l)*100/l.length) : 0;
-  const ent = n('Entretien planifié') + n('Candidature acceptée');
-  let h = `<div class="kpis">
-    <div class="kpi g"><b>${all.length}</b><span>Envoyées</span></div>
-    <div class="kpi g" style="--c:var(--s-att)"><b>${taux(all)}%</b><span>Taux de réponse</span></div>
-    <div class="kpi g" style="--c:var(--s-ent)"><b>${ent}</b><span>Entretiens</span></div>
-  </div>`;
-  const etapes = [['Envoyées', all.length, 'var(--s-env)'], ['Réponses', rep(all), 'var(--s-att)'], ['Entretiens', ent, 'var(--s-ent)'], ['Acceptées', n('Candidature acceptée'), 'var(--s-acc)']];
-  const max = Math.max(1, all.length);
-  h += `<div class="card g"><h3>Entonnoir</h3><div class="funnel">${etapes.map(([l,v,c]) => `<div class="fstep"><span class="fb" style="--c:${c};width:${Math.max(14, v*100/max)}%">${v}</span><span style="color:var(--muted)">${l}</span></div>`).join('')}</div></div>`;
-  const mx = Math.max(1, ...STATUTS.map(s=>n(s[0])));
-  h += `<div class="card g"><h3>Par statut</h3>${STATUTS.map(s => `<div class="bar"><span>${s[2]}</span><div class="track"><div class="fill" style="--c:var(${s[1]});width:${n(s[0])*100/mx}%"></div></div><b style="text-align:right">${n(s[0])}</b></div>`).join('')}</div>`;
-  h += `<div class="card g"><h3>Cold mails ou candidatures perso ?</h3>
-    <div class="bar"><span>Cold mails</span><div class="track"><div class="fill" style="--c:var(--accent);width:${taux(ag)}%"></div></div><b style="text-align:right">${taux(ag)}%</b></div>
-    <div class="bar"><span>Les miennes</span><div class="track"><div class="fill" style="--c:var(--s-ent);width:${taux(ma)}%"></div></div><b style="text-align:right">${taux(ma)}%</b></div>
-    <div class="hint">Taux de réponse : ${rep(ag)} sur ${ag.length} cold mails, ${rep(ma)} sur ${ma.length} candidatures perso.</div></div>`;
+  const rep = l => l.filter(aRepondu);
+  const r = rep(all).length;
+  const delais = all.map(delaiReponse).filter(x => x!=null);
+  const noms = l => l.map(c => c.entreprise);
+  const g = {};
+
+  g.reponse = { titre:'Taux de réponse', court:`${r} sur ${all.length}`, centre:pct(r,all.length)+'%', sous:'réponses', grand:true,
+    parts:[{l:'Ont répondu', v:r, c:'var(--s-acc)', noms:noms(rep(all))}, {l:'Sans réponse', v:all.length-r, c:GRIS, f:'Candidature envoyée'}],
+    infos:[
+      ['Délai moyen de réponse', delais.length ? `${Math.round(delais.reduce((a,b)=>a+b,0)/delais.length)} jours` : '—'],
+      ['Réponse la plus rapide', delais.length ? `${Math.min(...delais)} ${pl(Math.min(...delais),'jour')}` : '—'],
+      ['Réponse la plus lente', delais.length ? `${Math.max(...delais)} ${pl(Math.max(...delais),'jour')}` : '—'],
+      ['Envoyées cette semaine', all.filter(c => { const d = parseDate(c.date); return d && ecartJours(d) < 7; }).length],
+      ['À relancer maintenant', todos().filter(t=>t.ic==='clock').length],
+    ]};
+
+  const pSt = STATUTS.map(s => ({l:s[2], v:n(s[0]), c:`var(${s[1]})`, f:s[0], noms:noms(all.filter(c=>c.statut===s[0]))}));
+  g.statuts = { titre:'Statuts', court:`${all.length} candidatures`, centre:all.length, sous:'au total', parts:pSt.filter(p=>p.v),
+    infos:[['Encore en cours', all.length - n('Candidature refusée') - n('Candidature acceptée')], ['Taux d\'entretien', pct(n('Entretien planifié')+n('Candidature acceptée'), all.length)+'%']] };
+
+  const pos = all.filter(c => ['Entretien planifié','Candidature acceptée'].includes(c.statut));
+  const neg = all.filter(c => c.statut==='Candidature refusée');
+  const neutre = rep(all).filter(c => !pos.includes(c) && !neg.includes(c));
+  g.issues = { titre:'Réponses', court:`${pct(pos.length, r)}% positives`, centre:pct(pos.length,r)+'%', sous:'positives',
+    parts:[{l:'Positives', v:pos.length, c:'var(--s-acc)', f:'Entretien planifié', noms:noms(pos)}, {l:'Refus', v:neg.length, c:'var(--s-ref)', f:'Candidature refusée', noms:noms(neg)}, {l:'À suivre', v:neutre.length, c:'var(--s-att)', noms:noms(neutre)}].filter(p=>p.v),
+    infos:[['Réponses reçues', r], ['Refus sur réponses', pct(neg.length, r)+'%']] };
+
+  const tA = pct(rep(ag).length, ag.length), tM = pct(rep(ma).length, ma.length);
+  g.source = { titre:'Cold mails / perso', court: tA===tM ? 'À égalité' : (tA>tM ? 'Cold mails devant' : 'Perso devant'), centre:all.length, sous:'envois',
+    parts:[{l:'Cold mails', v:ag.length, c:'var(--accent)', src:'agent', noms:null}, {l:'Candidatures perso', v:ma.length, c:'var(--s-ent)', src:'moi', noms:null}],
+    infos:[['Taux de réponse cold mails', `${tA}% (${rep(ag).length}/${ag.length})`], ['Taux de réponse perso', `${tM}% (${rep(ma).length}/${ma.length})`],
+      ['Entretiens via cold mails', ag.filter(c=>['Entretien planifié','Candidature acceptée'].includes(c.statut)).length],
+      ['Entretiens via perso', ma.filter(c=>['Entretien planifié','Candidature acceptée'].includes(c.statut)).length]],
+    verdict: ag.length && ma.length && tA !== tM ? (tA > tM ? `Les cold mails obtiennent ${tM ? (tA/tM).toFixed(1).replace('.0','').replace('.',',')+'×' : 'nettement'} plus de réponses.` : `Tes candidatures perso obtiennent ${tA ? (tM/tA).toFixed(1).replace('.0','').replace('.',',')+'×' : 'nettement'} plus de réponses.`) : '' };
+
+  const villes = {}; all.forEach(c => { const v = String(c.ville||'').trim() || 'Non précisée'; (villes[v] = villes[v] || []).push(c); });
+  const tri = Object.entries(villes).sort((a,b)=>b[1].length-a[1].length);
+  const cols = ['var(--t-sky-i)','var(--t-lav-i)','var(--t-mint-i)','var(--t-peach-i)'];
+  const pV = tri.slice(0,4).map(([l,cs],i) => ({l, v:cs.length, c:cols[i], q:l, noms:noms(cs)}));
+  if(tri.length > 4){ const reste = tri.slice(4).flatMap(x=>x[1]); pV.push({l:'Autres', v:reste.length, c:'color-mix(in srgb,var(--ink) 28%,transparent)', noms:noms(reste)}); }
+  g.villes = { titre:'Villes', court:`${tri[0]?.[0]||'—'} en tête`, centre:tri.length, sous:pl(tri.length,'ville'), parts:pV,
+    infos: tri.slice(0,4).map(([v,cs]) => [`Taux de réponse à ${v}`, `${pct(rep(cs).length, cs.length)}%`]) };
+
   const offres = data.offres||[];
   if(offres.length){
-    const no = s => offres.filter(o=>o.statut===s).length;
-    h += `<div class="card g"><h3>Veille des offres</h3><div class="hint" style="margin:0">${offres.length} offre${offres.length>1?'s':''} trouvée${offres.length>1?'s':''} · ${no('Postulé')} postulée${no('Postulé')>1?'s':''} · ${no('Intéressé')} gardée${no('Intéressé')>1?'s':''} · ${no('Ignorée')} ignorée${no('Ignorée')>1?'s':''}</div></div>`;
+    const no = s => offres.filter(o=>o.statut===s);
+    g.offres = { titre:'Veille des offres', court:`${offres.length} trouvées`, centre:offres.length, sous:'offres',
+      parts:[{l:'Pas encore vues', v:no('Nouvelle').length, c:'var(--accent)', fo:'Nouvelle'}, {l:'Gardées', v:no('Intéressé').length, c:'var(--s-att)', fo:'Intéressé'}, {l:'Postulées', v:no('Postulé').length, c:'var(--s-acc)', fo:'Postulé'}, {l:'Ignorées', v:no('Ignorée').length, c:'color-mix(in srgb,var(--ink) 28%,transparent)', fo:'Ignorée'}].filter(p=>p.v),
+      infos:[['Offres transformées en candidature', pct(no('Postulé').length, offres.length)+'%'], ['Trouvées ces 7 derniers jours', offres.filter(o => { const d = parseDate(o.trouvee); return d && ecartJours(d) < 7; }).length]] };
   }
-  return h;
+  return g;
+}
+
+function statsHTML(){
+  const g = graphes(), k = Object.keys(g);
+  const tuile = (id, x) => `<button class="tile g press ${x.grand?'big':''}" data-chart="${id}">
+      ${donut(x.parts, x.centre, x.grand ? x.sous : null, 'tdon')}
+      <span class="tt"><b>${esc(x.titre)}</b><span>${esc(x.court)}</span></span>
+      <span class="goic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+    </button>`;
+  const cls = statsAnimee ? '' : 'anim'; statsAnimee = true;
+  return `<div class="${cls}">
+    <div class="tap-hint"><span class="dot"></span>Touche un camembert pour voir le détail</div>
+    ${tuile('reponse', g.reponse)}
+    <div class="tiles">${k.filter(x=>x!=='reponse').map(x => tuile(x, g[x])).join('')}</div>
+  </div>`;
+}
+let statsAnimee = false;
+
+/* Fiche détaillée d'un camembert */
+function ouvrirGraphe(id){
+  const x = graphes()[id]; if(!x) return;
+  const tot = x.parts.reduce((a,p)=>a+p.v,0) || 1;
+  $('#sheetBody').innerHTML = `<h2>${esc(x.titre)}</h2>
+    <div class="dbig anim">${donut(x.parts, `<span id="cnum">${esc(x.centre)}</span>`, x.sous, 'xl')}</div>
+    <div class="leg big">${x.parts.map((p,i) => `<button data-i="${i}" style="--c:${p.c}"><i></i><span>${esc(p.l)}</span><b>${p.v}</b><em>${pct(p.v,tot)}%</em></button>`).join('')}</div>
+    <div class="pick" id="pick" hidden></div>
+    ${x.verdict ? `<div class="verdict">${esc(x.verdict)}</div>` : ''}
+    ${x.infos?.length ? `<div class="lbl">En détail</div><dl class="kv infos">${x.infos.map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
+    <button class="btn sec" onclick="fermer()">Fermer</button>`;
+  const body = $('#sheetBody'), ctr = body.querySelector('.donut .ctr');
+  // compteur qui monte avec le remplissage
+  const num = $('#cnum'), cible = parseInt(String(x.centre)), suffixe = String(x.centre).replace(/^\d+/, '');
+  if(!MOINS_ANIM && cible > 0){
+    const t0 = performance.now() + 140;
+    const pas = t => { const k = Math.min(1, Math.max(0, (t - t0)/750)); num.textContent = Math.round(cible * (1 - Math.pow(1-k, 3))) + suffixe; if(k < 1) requestAnimationFrame(pas); };
+    num.textContent = '0' + suffixe; requestAnimationFrame(pas); setTimeout(() => { num.textContent = cible + suffixe; }, 1000);
+  }
+  // toucher une part : on la met en avant, avec le détail
+  body.querySelectorAll('.leg button').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, p = x.parts[i], deja = b.classList.contains('on');
+    body.querySelectorAll('.leg button').forEach(o => o.classList.toggle('on', !deja && o===b));
+    body.querySelectorAll('.donut .seg').forEach(s => s.classList.toggle('dim', !deja && +s.dataset.k !== i));
+    body.querySelector('.donut').classList.toggle('focus', !deja);
+    ctr.innerHTML = deja ? `<b>${esc(x.centre)}</b><span>${esc(x.sous)}</span>` : `<b style="color:${p.c}">${pct(p.v,tot)}%</b><span>${esc(p.l)}</span>`;
+    vibre();
+    const pick = $('#pick');
+    if(deja){ pick.hidden = true; return; }
+    const action = p.f ? `data-pf="${esc(p.f)}"` : p.fo ? `data-po="${esc(p.fo)}"` : p.src ? `data-ps="${p.src}"` : p.q ? `data-pq="${esc(p.q)}"` : '';
+    pick.innerHTML = `${p.noms?.length ? `<div class="names">${p.noms.slice(0,8).map(esc).join(' · ')}${p.noms.length>8?` · +${p.noms.length-8}`:''}</div>` : ''}${action ? `<button class="btn" ${action}>Voir ${p.v} ${p.fo ? pl(p.v,'offre') : pl(p.v,'candidature')} ›</button>` : ''}`;
+    pick.hidden = !pick.innerHTML;
+    pick.querySelectorAll('[data-pf]').forEach(e => e.onclick = () => aller('cands', e.dataset.pf, 'toutes'));
+    pick.querySelectorAll('[data-po]').forEach(e => e.onclick = () => aller('offres', e.dataset.po));
+    pick.querySelectorAll('[data-ps]').forEach(e => e.onclick = () => { aller('cands', 'Tous', e.dataset.ps); store.set('source', e.dataset.ps); });
+    pick.querySelectorAll('[data-pq]').forEach(e => e.onclick = () => { aller('cands', 'Tous', 'toutes'); recherche = e.dataset.pq; $('#q').value = recherche; render(); });
+  });
+  ouvrir();
 }
 
 /* ---------- réglages ---------- */

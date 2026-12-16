@@ -168,6 +168,25 @@ main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
 .goic svg{width:14px;height:14px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .dbig{width:210px;margin:16px auto 6px}
+.orb{position:relative;margin:10px -4px 4px;height:300px}
+.orb .dbig{position:absolute;margin:0;z-index:1}
+.orb .dbig::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:var(--card,color-mix(in srgb,var(--bg) 70%,white));box-shadow:0 18px 40px -12px rgba(20,30,60,.28),0 2px 8px rgba(20,30,60,.08),inset 0 0 0 1px var(--line)}
+.orb .donut{z-index:1}
+.orb .donut.xl .ctr b{font-size:34px}
+.fils{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fils path{fill:none;stroke:var(--c);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.55;transition:opacity 200ms var(--ease-out);animation:fd 260ms var(--ease-out) var(--d) both}
+.fils path.off{opacity:.12}
+.lab{position:absolute;height:44px;border:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-content:center;padding:0 8px;border-radius:13px;background:color-mix(in srgb,var(--c) 10%,var(--card,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink);font:inherit;text-align:left;transition:transform 120ms var(--ease-out),opacity 200ms var(--ease-out),background 200ms;animation:labIn 320ms var(--ease-out) var(--d) both;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.lab.g{text-align:right;grid-template-columns:1fr auto}
+.lab b{grid-row:1;font-size:16px;letter-spacing:-.02em;color:var(--c);font-variant-numeric:tabular-nums;line-height:1.1}
+.lab em{grid-row:1;font-style:normal;font-size:12px;color:var(--muted);align-self:center;font-variant-numeric:tabular-nums}
+.lab.d em{justify-self:end}.lab.g em{grid-column:1;justify-self:start}.lab.g b{grid-column:2}
+.lab span{grid-row:2;grid-column:1/-1;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.lab:active{transform:scale(.97)}
+.lab.on{background:color-mix(in srgb,var(--c) 20%,var(--card,transparent));box-shadow:inset 0 0 0 1.5px var(--c)}
+.lab.off{opacity:.4}
+@keyframes labIn{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.lab,.fils path{animation:fd 200ms ease both}}
 .donut.xl .ctr b{font-size:40px}
 .donut.xl .ctr>span{font-size:13px}
 .leg{display:flex;flex-direction:column;gap:2px;margin-top:12px}
@@ -183,6 +202,54 @@ main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
 .kv.infos{grid-template-columns:1fr auto;margin-top:6px}.kv.infos dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.tap-hint .dot{animation:none}.sheet,.sheet.open,.ind,.toast{transition-duration:0s!important}}
 .tiles .tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:18px;text-align:left;padding:14px 18px}
+
+/* candidatures v2 : rangées par étape */
+.srow{display:flex;gap:8px;align-items:center}
+.srow .search{flex:1}
+.fbtn{position:relative}
+.fdot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--glass-strong)}
+.tokens{display:flex;gap:6px;flex-wrap:wrap}
+.tokens:not(:empty){padding:9px 2px 2px}
+.token{border:0;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:6px 9px 6px 12px;border-radius:999px;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.token svg{width:13px;height:13px}
+.grp{margin-top:6px}
+.gh{display:flex;align-items:baseline;gap:8px;margin:18px 6px 8px}
+.gh h3{margin:0;font-size:17px;letter-spacing:-.01em}
+.gh span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row{border:0;width:100%;text-align:left;border-radius:20px;padding:11px 14px;display:flex;gap:12px;align-items:center}
+.row .sub{margin-top:1px}
+.etat{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etat b{font-weight:600}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.plus{display:block;width:100%;border:0;border-radius:18px;padding:13px;font-size:14px;font-weight:600;color:var(--accent);background:none;margin-top:6px}
+.plus.g{background:var(--glass)}
+.fseg{margin-bottom:0}
+.stgrid button:disabled{opacity:.35}
+.row .l2{margin-top:6px;justify-content:flex-start;gap:10px}
+.row .l2 .sub{flex:1;min-width:0;margin:0}
+.steps{display:flex;align-items:center;flex:none}
+.steps i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.steps i.on{background:var(--s-env)}
+.steps i.ok{background:var(--s-acc)}
+.steps i.ko{background:var(--s-ref)}
+.steps b{width:8px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.legende{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:10px 6px 0}
+.row .av{color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent);width:38px;height:38px;border-radius:12px;font-size:15px}
+.row .ttl{font-size:15.5px}
+.row .pill{font-size:11.5px;padding:3px 9px}
+.row .when{font-size:12.5px}
+.list{gap:8px}
+.legende{margin:14px 4px 0}
+.gh{margin:20px 4px 8px}
+.gaide{font-size:13px;color:var(--muted);margin:-4px 4px 8px;line-height:1.4}
+
+/* réponses proposées */
+.recu{margin:0;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;background:color-mix(in srgb,var(--ink) 5%,transparent);border-left:3px solid color-mix(in srgb,var(--accent) 55%,transparent);white-space:pre-wrap}
+.rlbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rlbl span{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px}
+textarea.f{width:100%;border:0;border-radius:14px;padding:12px 13px;font:16px/1.45 inherit;font-family:inherit;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);outline:none;resize:vertical;-webkit-user-select:text;user-select:text;transition:filter 140ms var(--ease-out),opacity 140ms var(--ease-out)}
+textarea.f:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+textarea.f.swap{filter:blur(2px);opacity:.5}
 
 /* barre d'onglets */
 nav{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--safe-b) - 4px));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
@@ -251,7 +318,8 @@ details summary::-webkit-details-marker{display:none}
   </div>
   <div id="tools">
     <div class="seg g" id="seg" hidden></div>
-    <input class="search g" id="q" type="search" placeholder="Rechercher une entreprise, une ville…" autocomplete="off">
+    <div class="srow"><input class="search g" id="q" type="search" placeholder="Rechercher une entreprise, une ville…" autocomplete="off"><button class="icon-btn g press fbtn" id="fbtn" aria-label="Filtres" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="fdot" id="fdot" hidden></span></button></div>
+    <div class="tokens" id="tokens"></div>
     <div class="chips" id="chips"></div>
   </div>
 </header>
@@ -273,7 +341,7 @@ details summary::-webkit-details-marker{display:none}
 <script>
 const STATUTS = [
   ['Candidature envoyée','--s-env','Envoyée'],
-  ['En attente','--s-att','En attente'],
+  ['En attente','--s-att','À l\'étude'],
   ['Relance','--s-rel','Relancée'],
   ['Entretien planifié','--s-ent','Entretien'],
   ['Candidature acceptée','--s-acc','Acceptée'],
@@ -301,8 +369,7 @@ function ecartJours(d){ return Math.round((jour(new Date()) - jour(d)) / 864e5);
 function relatif(s){
   const d = parseDate(s); if(!d) return s || '';
   const n = ecartJours(d);
-  if(n === 0) return "aujourd'hui"; if(n === 1) return 'hier'; if(n < 7) return `il y a ${n} j`;
-  if(n < 28) return `il y a ${Math.round(n/7)} sem.`;
+  if(n === 0) return "aujourd'hui"; if(n === 1) return 'hier'; if(n <= 31) return `il y a ${n} jours`;
   return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
 }
 function libJour(d){
@@ -336,7 +403,68 @@ const IC = {
   bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
+  reply:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>',
 };
+
+/* ---------- réponses proposées (générées par l'agent de 18h) ---------- */
+const TYPE_DEMANDE = {infos:'Infos demandées', date:'Date à confirmer', entretien:'Entretien à fixer'};
+/* Les réponses sont écrites par l'agent de 18h dans l'onglet « Réponses » du Sheet ; on les lit par un POST séparé. */
+function apiPost(o){
+  return fetch(cfg.url, {method:'POST', body: JSON.stringify(Object.assign({code: cfg.code}, o))}).then(r => r.json());
+}
+function fusionnerReponses(){
+  if(!data || !Array.isArray(data.reponses)) return;
+  const par = new Map(data.reponses.map(r => [Number(r.ligne), r]));
+  (data.candidatures || []).forEach(c => {
+    const r = par.get(Number(c.ligne)); if(!r) return;
+    c.reponseId = r.id; c.typeDemande = r.type; c.objetRecu = r.objet; c.mailRecu = r.mail; c.repondu = !!r.envoyee;
+    c.reponses = [['Standard', r.standard], ['Courte', r.courte], ['Formelle', r.formelle]].filter(([, t]) => t).map(([ton, texte]) => ({ton, texte}));
+  });
+}
+function chargerReponses(){
+  return apiPost({action:'reponses'}).then(j => {
+    if(!j || !j.ok) return;
+    data.reponses = j.reponses || []; fusionnerReponses(); store.set('data', data); renderTools(); render();
+  }).catch(() => {});
+}
+function aRepondre(c){ return Array.isArray(c.reponses) && c.reponses.length && !c.repondu; }
+function reponseHTML(c){
+  if(!aRepondre(c)) return '';
+  const v = c.reponses[0];
+  return `<div class="lbl">Leur message · ${esc(TYPE_DEMANDE[c.typeDemande] || 'À répondre')}</div>
+    <blockquote class="recu sel">${esc(c.mailRecu || '')}</blockquote>
+    <div class="lbl rlbl">Ta réponse · touche pour modifier <span id="rv">Version 1/${c.reponses.length} · ${esc(v.ton)}</span></div>
+    <textarea class="f rtxt" id="rtxt" rows="9">${esc(v.texte)}</textarea>
+    <div class="row2"><button class="btn sec" id="rgen">↻ Régénérer</button><button class="btn" id="rsend" style="margin-top:10px">Envoyer</button></div>
+    <div class="hint">Envoyé depuis ton Gmail, dans la même conversation. Tu as 5 secondes pour annuler.</div>`;
+}
+function bindReponse(c, mail){
+  const t = $('#rtxt'); if(!t) return;
+  let i = 0;
+  $('#rgen').onclick = () => {
+    const avant = t.value, iAvant = i;
+    i = (i + 1) % c.reponses.length; vibre();
+    t.classList.add('swap');
+    setTimeout(() => { t.value = c.reponses[i].texte; $('#rv').textContent = `Version ${i+1}/${c.reponses.length} · ${c.reponses[i].ton}`; t.classList.remove('swap'); }, 140);
+    toast('Nouvelle version', () => { i = iAvant; t.value = avant; $('#rv').textContent = `Version ${i+1}/${c.reponses.length} · ${c.reponses[i].ton}`; });
+  };
+  $('#rsend').onclick = () => {
+    if(!mail){ toast('Pas d\'adresse mail pour cette candidature'); return; }
+    const b = $('#rsend'), texte = t.value; let annule = false; vibre();
+    b.disabled = true; b.textContent = 'Envoi…';
+    toast(`Envoi à ${mail} dans 5 s`, () => { annule = true; b.disabled = false; b.textContent = 'Envoyer'; });
+    setTimeout(async () => {
+      if(annule) return;
+      try{
+        const j = await apiPost({action:'envoyerReponse', id:c.reponseId, ligne:c.ligne, texte});
+        if(!j.ok) throw new Error(j.erreur || 'Erreur');
+        c.repondu = true; (data.reponses || []).forEach(r => { if(Number(r.ligne) === Number(c.ligne)) r.envoyee = 'oui'; }); store.set('data', data);
+        fermer(); renderTools(); render(); vibre();
+        toast(`Réponse envoyée à ${c.entreprise} ✓`);
+      }catch(e){ b.disabled = false; b.textContent = 'Envoyer'; toast('Envoi impossible : ' + e.message); }
+    }, 5000);
+  };
+}
 
 /* ---------- toast ---------- */
 let toastT = null;
@@ -361,6 +489,7 @@ function majEntete(){
   const nn = offresNouvelles().length, bo = $('#badgeOffres'); bo.hidden = !(nn > 0); bo.textContent = nn;
 }
 function render(anim){
+  fusionnerReponses();
   majEntete();
   const main = $('#main');
   let h = erreur ? `<div class="err">${esc(erreur)}</div>` : '';
@@ -384,35 +513,6 @@ function render(anim){
   main.querySelectorAll('[data-n]').forEach(b => b.onclick = () => ouvrirAlerte(+b.dataset.n));
 }
 
-function renderTools(){
-  const seg = $('#seg');
-  if(vue==='cands'){
-    seg.hidden = false;
-    const all = data?.candidatures||[];
-    const opts = [['toutes','Toutes',all.length],['agent','Cold mails',all.filter(estAgent).length],['moi','Les miennes',all.filter(c=>!estAgent(c)).length]];
-    seg.innerHTML = opts.map(([k,l,n]) => `<button class="${k===source?'on':''}" data-k="${k}">${l} <span style="opacity:.55">${n}</span></button>`).join('');
-    seg.querySelectorAll('button').forEach(b => b.onclick = () => { source = b.dataset.k; store.set('source', source); vibre(); renderTools(); render(); });
-  } else seg.hidden = true;
-  $('#q').placeholder = vue==='offres' ? 'Rechercher un poste, une banque, une ville…' : 'Rechercher une entreprise, une ville…';
-  if(vue==='offres'){
-    const all = data?.offres||[];
-    if(!FILTRES_OFFRE.includes(filtre)) filtre = 'À voir';
-    $('#chips').innerHTML = FILTRES_OFFRE.map(o => {
-      const n = o==='À voir' ? all.filter(x=>['Nouvelle','Intéressé'].includes(x.statut)).length : all.filter(x=>x.statut===o).length;
-      return `<button class="chip g ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(LIB_OFFRE[o]||o)}<i>${n}</i></button>`;
-    }).join('');
-  } else if(vue==='cands'){
-    const src = cands();
-    const opts = ['Tous', ...STATUTS.map(s=>s[0]).filter(s => src.some(c=>c.statut===s))];
-    if(!opts.includes(filtre)) filtre = 'Tous';
-    $('#chips').innerHTML = opts.map(o => {
-      const n = o==='Tous' ? src.length : src.filter(c=>c.statut===o).length;
-      return `<button class="chip g ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(o==='Tous'?'Tous':ST[o].court)}<i>${n}</i></button>`;
-    }).join('');
-  } else { $('#chips').innerHTML = ''; return; }
-  $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtre = c.dataset.f; vibre(); renderTools(); render(); });
-}
-
 /* ---------- accueil ---------- */
 function todos(){
   const all = data.candidatures, todo = [];
@@ -420,9 +520,10 @@ function todos(){
   all.filter(c=>/invalide|sans nouvelle adresse/i.test(c.notes) && !['Candidature refusée','Candidature acceptée'].includes(c.statut))
      .forEach(c => todo.push({ic:'warn', c:'var(--s-ref)', t:`Adresse invalide · ${c.entreprise}`, s:'Trouver un autre contact ou abandonner', l:c.ligne}));
   const j14 = Date.now() - 14*864e5;
-  all.filter(c=>c.statut==='Candidature envoyée' && parseDate(c.date) && parseDate(c.date) < j14 && !derniereReponse(c))
+  all.filter(c=>c.statut==='Candidature envoyée' && parseDate(c.date) && parseDate(c.date) < j14 && ecartJours(parseDate(c.date)) <= 45 && !derniereReponse(c))
      .sort((a,b)=>parseDate(a.date)-parseDate(b.date))
      .forEach(c => todo.push({ic:'clock', c:'var(--s-rel)', t:`Relancer ${c.entreprise}`, s:`Sans réponse depuis ${ecartJours(parseDate(c.date))} jours`, l:c.ligne}));
+  all.filter(aRepondre).reverse().forEach(c => todo.unshift({ic:'reply', c:'var(--accent)', t:`Répondre · ${c.entreprise}`, s:TYPE_DEMANDE[c.typeDemande] || 'Réponse proposée prête', l:c.ligne}));
   return todo;
 }
 function accueilHTML(){
@@ -470,25 +571,123 @@ function toutAFaire(){
   ouvrir();
 }
 
+function renderTools(){
+  $('#seg').hidden = true;
+  const fb = $('#fbtn'), tk = $('#tokens');
+  fb.hidden = vue !== 'cands'; tk.innerHTML = '';
+  $('#q').placeholder = vue==='offres' ? 'Rechercher un poste, une banque, une ville…' : 'Rechercher une entreprise, une ville…';
+  if(vue==='offres'){
+    const all = data?.offres||[];
+    if(!FILTRES_OFFRE.includes(filtre)) filtre = 'À voir';
+    $('#chips').innerHTML = FILTRES_OFFRE.map(o => {
+      const n = o==='À voir' ? all.filter(x=>['Nouvelle','Intéressé'].includes(x.statut)).length : all.filter(x=>x.statut===o).length;
+      return `<button class="chip g ${o===filtre?'on':''}" data-f="${esc(o)}">${esc(LIB_OFFRE[o]||o)}<i>${n}</i></button>`;
+    }).join('');
+    $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtre = c.dataset.f; vibre(); renderTools(); render(); });
+    return;
+  }
+  $('#chips').innerHTML = '';
+  if(vue !== 'cands') return;
+  if(filtre !== 'Tous' && !ST[filtre]) filtre = 'Tous';
+  const toks = [];
+  if(source !== 'toutes') toks.push(['src', source==='agent' ? 'Cold mails' : 'Les miennes']);
+  if(filtre !== 'Tous') toks.push(['st', ST[filtre].court]);
+  tk.innerHTML = toks.map(([k,l]) => `<button class="token press" data-tk="${k}">${esc(l)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`).join('');
+  $('#fdot').hidden = !toks.length;
+  tk.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => {
+    if(b.dataset.tk==='src'){ source = 'toutes'; store.set('source', source); } else filtre = 'Tous';
+    vibre(); renderTools(); render();
+  });
+}
+
+/* ---------- filtres (fiche) ---------- */
+function ouvrirFiltres(){
+  const remplir = () => {
+    const all = data?.candidatures||[];
+    const src = cands();
+    const opts = [['toutes','Toutes',all.length],['agent','Cold mails',all.filter(estAgent).length],['moi','Les miennes',all.filter(c=>!estAgent(c)).length]];
+    const nb = src.filter(c => filtre==='Tous' || c.statut===filtre).length;
+    $('#sheetBody').innerHTML = `<h2>Filtres</h2>
+      <div class="lbl">Origine</div>
+      <div class="seg g fseg">${opts.map(([k,l,n]) => `<button class="${k===source?'on':''}" data-k="${k}">${l} <span style="opacity:.55">${n}</span></button>`).join('')}</div>
+      <div class="lbl">Statut</div>
+      <div class="stgrid"><button style="--c:var(--accent)" class="${filtre==='Tous'?'on':''}" data-st="Tous">Tous · ${src.length}</button>${STATUTS.map(s => { const n = src.filter(c=>c.statut===s[0]).length; return `<button style="--c:var(${s[1]})" class="${s[0]===filtre?'on':''}" data-st="${esc(s[0])}" ${n?'':'disabled'}>${s[2]} · ${n}</button>`; }).join('')}</div>
+      <button class="btn" id="f-ok">Voir ${nb} candidature${nb>1?'s':''}</button>
+      ${source!=='toutes'||filtre!=='Tous' ? '<button class="btn sec" id="f-raz">Tout effacer</button>' : ''}`;
+    $('#sheetBody').querySelectorAll('.fseg button').forEach(b => b.onclick = () => { source = b.dataset.k; store.set('source', source); vibre(); maj(); });
+    $('#sheetBody').querySelectorAll('.stgrid button').forEach(b => b.onclick = () => { filtre = b.dataset.st; vibre(); maj(); });
+    $('#f-ok').onclick = fermer;
+    const raz = $('#f-raz'); if(raz) raz.onclick = () => { source = 'toutes'; store.set('source', source); filtre = 'Tous'; vibre(); maj(); };
+  };
+  const maj = () => { remplir(); renderTools(); render(); };
+  remplir(); ouvrir();
+}
+
 /* ---------- candidatures ---------- */
+function raisonAFaire(t, c){
+  if(t.ic==='reply') return {court:'Répondre', detail: TYPE_DEMANDE[c.typeDemande] || 'réponse prête', c:'var(--accent)'};
+  if(t.ic==='cal') return {court:'Entretien', detail: c.dateEntretien ? `le ${c.dateEntretien.slice(0,5)}` : 'date à fixer', c:'var(--s-ent)'};
+  if(t.ic==='warn') return {court:'Adresse invalide', detail: relatif(c.date), c:'var(--s-ref)'};
+  return {court:'À relancer', detail: relatif(c.date), c:'var(--s-rel)'};
+}
+function etapes(c){
+  // Mini-historique : Envoyée → Réponse → Entretien → Issue (comme les colonnes du tableau)
+  const fini = c.statut==='Candidature acceptée' ? 'ok' : c.statut==='Candidature refusée' ? 'ko' : '';
+  const ent = c.entretien==='Oui' || ['Entretien planifié','Candidature acceptée'].includes(c.statut);
+  const pas = [['on','Envoyée'], [aRepondu(c)?'on':'','Réponse'], [ent?'on':'','Entretien'], [fini,'Issue']];
+  return `<span class="steps" aria-label="${pas.filter(x=>x[0]).map(x=>x[1]).join(', ')}">${pas.map(([e]) => `<i class="${e}"></i>`).join('<b></b>')}</span>`;
+}
+function ligneCand(c, raison){
+  const st = ST[c.statut] || {c:'var(--muted)', court:c.statut||'—'};
+  const pill = raison ? `<span class="pill" style="--c:${raison.c}">${esc(raison.court)}</span>` : `<span class="pill" style="--c:${st.c}">${esc(st.court)}</span>`;
+  const lieu = [c.ville, estAgent(c) ? 'Cold mail' : 'Perso'].filter(Boolean).join(' · ');
+  return `<button class="row g press" data-l="${c.ligne}">${avatar(c.entreprise)}
+    <span class="body">
+      <span class="l1"><span class="ttl">${esc(c.entreprise)}</span>${pill}</span>
+      <span class="l1 l2"><span class="sub">${esc(lieu)}</span><span class="when">${esc(raison ? raison.detail : relatif(c.date))}</span></span>
+    </span></button>`;
+}
+const SANS_SUITE_J = 45;
+let aFaireTout = false, enCoursTout = false;
+function sansSuite(c){ const d = parseDate(c.date); return !aRepondu(c) && !['Candidature acceptée','Candidature refusée','Entretien planifié'].includes(c.statut) && d && ecartJours(d) > SANS_SUITE_J; }
 function candsHTML(){
   const q = recherche.toLowerCase();
-  let rows = cands().filter(c => (filtre==='Tous'||c.statut===filtre) &&
+  const rows = cands().filter(c => (filtre==='Tous'||c.statut===filtre) &&
     (!q || [c.entreprise,c.ville,c.poste,c.contact,c.notes].join(' ').toLowerCase().includes(q)));
-  rows.sort((a,b) => (parseDate(b.date)||0) - (parseDate(a.date)||0));
-  if(!rows.length) return `<div class="empty"><span class="big">📭</span>Aucune candidature${filtre!=='Tous'||q?' pour ce filtre':''}.</div>`;
-  return `<div class="count">${rows.length} candidature${rows.length>1?'s':''}</div><div class="list">` + rows.map(c => {
-    const st = ST[c.statut] || {c:'var(--muted)', court:c.statut||'—'};
-    const rep = derniereReponse(c).replace(/^R[ée]ponse du \d{2}\/\d{2}\/\d{4}\s*:\s*/i,'');
-    const sous = [estAgent(c) ? 'Cold mail' : c.poste, c.ville].filter(Boolean).join(' · ');
-    return `<button class="item g press" data-l="${c.ligne}">${avatar(c.entreprise)}
-      <span class="body">
-        <span class="l1"><span class="ttl">${esc(c.entreprise)}</span><span class="when">${esc(relatif(c.date))}</span></span>
-        <span class="l1" style="margin-top:2px"><span class="sub">${esc(sous)}</span><span class="pill" style="--c:${st.c}">${esc(st.court)}</span></span>
-        ${rep ? `<span class="rep" style="display:-webkit-box">${esc(rep)}</span>` : ''}
-      </span></button>`;
-  }).join('') + '</div>';
+  if(!rows.length) return `<div class="empty"><span class="big">📭</span>Aucune candidature${filtre!=='Tous'||q||source!=='toutes'?' pour ce filtre':''}.</div>`;
+  const recent = (a,b) => (parseDate(b.date)||0) - (parseDate(a.date)||0);
+  const raisons = new Map(); todos().forEach(t => { if(!raisons.has(t.l)) raisons.set(t.l, t); });
+  const entr = c => ['reply','cal'].includes(raisons.get(c.ligne).ic) ? 0 : 1; // entretiens toujours en tête, puis ordre chronologique
+  const aFaire = rows.filter(c => raisons.has(c.ligne)).sort((a,b) => entr(a) - entr(b) || recent(a,b));
+  const reste = rows.filter(c => !raisons.has(c.ligne));
+  const fini = reste.filter(c => ['Candidature acceptée','Candidature refusée'].includes(c.statut)).sort(recent);
+  const ss = reste.filter(c => !fini.includes(c) && sansSuite(c)).sort(recent);
+  const enCours = reste.filter(c => !fini.includes(c) && !ss.includes(c)).sort(recent);
+  const cherche = !!q || filtre!=='Tous';
+  const liste = l => `<div class="list">${l.map(c => ligneCand(c, raisons.has(c.ligne) ? raisonAFaire(raisons.get(c.ligne), c) : null)).join('')}</div>`;
+  const tete = (t, n, aide) => `<div class="gh"><h3>${t}</h3><span>${n}</span></div>${aide ? `<div class="gaide">${aide}</div>` : ''}`;
+  const pliable = (id, l, ouvert, libelle) => ouvert
+    ? `${liste(l)}${cherche ? '' : `<button class="plus" data-tog="${id}">Masquer</button>`}`
+    : `<button class="plus g press" data-tog="${id}">${libelle}</button>`;
+  let h = '';
+  if(aFaire.length){
+    const tout = aFaireTout || cherche, vis = tout ? aFaire : aFaire.slice(0,3);
+    h += `<section class="grp">${tete('À traiter', aFaire.length)}${liste(vis)}${aFaire.length > 3 && !cherche ? `<button class="plus" data-tog="afaire">${tout ? 'Afficher moins' : `Afficher les ${aFaire.length - 3} autres`}</button>` : ''}</section>`;
+  }
+  if(enCours.length){
+    const tout = enCoursTout || cherche, vis = tout ? enCours : enCours.slice(0,3);
+    h += `<section class="grp">${tete('En attente de réponse', enCours.length)}${liste(vis)}${enCours.length > 3 && !cherche ? `<button class="plus" data-tog="encours">${tout ? 'Afficher moins' : `Afficher les ${enCours.length - 3} autres`}</button>` : ''}</section>`;
+  }
+  if(fini.length) h += `<section class="grp">${tete('Terminées', fini.length)}${pliable('fini', fini, store.get('finiOuvert', false) || cherche, `Afficher les ${fini.length} terminées`)}</section>`;
+  if(ss.length) h += `<section class="grp">${tete('Sans suite', ss.length, `Aucune réponse depuis plus de ${SANS_SUITE_J} jours. Elles restent dans ton tableau et dans les stats.`)}${pliable('ss', ss, store.get('ssOuvert', false) || cherche, `Afficher les ${ss.length} sans suite`)}</section>`;
+  setTimeout(() => document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => {
+    const k = b.dataset.tog; vibre();
+    if(k==='afaire') aFaireTout = !aFaireTout; else if(k==='encours') enCoursTout = !enCoursTout; else store.set(k+'Ouvert', !store.get(k+'Ouvert', false));
+    render();
+  }));
+  return h;
 }
+
 function detail(ligne){
   const c = data.candidatures.find(x=>x.ligne===ligne); if(!c) return;
   const kv = [['Poste', c.poste], ['Ville', c.ville], ['Envoyée le', c.date ? `${c.date} (${relatif(c.date)})` : ''],
@@ -496,8 +695,9 @@ function detail(ligne){
     ['Relance', c.relance], ['Contact', c.contact], ['Source', estAgent(c) ? 'Cold mail de l\'agent' : 'Candidature personnelle']].filter(x => x[1]);
   const segs = segments(c.notes);
   const mail = email(c);
-  const relance = mail && ['Candidature envoyée','En attente','Relance'].includes(c.statut);
+  const relance = mail && !aRepondre(c) && ['Candidature envoyée','En attente','Relance'].includes(c.statut);
   $('#sheetBody').innerHTML = `<div class="shead">${avatar(c.entreprise)}<h2 class="sel">${esc(c.entreprise)}</h2></div>
+    ${reponseHTML(c)}
     <div class="lbl">Statut</div>
     <div class="stgrid">${STATUTS.map(s => `<button style="--c:var(${s[1]})" class="${s[0]===c.statut?'on':''}" data-st="${esc(s[0])}">${s[2]}</button>`).join('')}</div>
     <dl class="kv sel">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -510,6 +710,7 @@ function detail(ligne){
     <button class="btn sec" onclick="fermer()">Fermer</button>`;
   $('#sheetBody').querySelectorAll('.stgrid button').forEach(b => b.onclick = () => statutCand(c, b.dataset.st));
   const r = $('#d-relance'); if(r) r.onclick = () => relancer(c, mail);
+  bindReponse(c, mail);
   ouvrir();
 }
 function relancer(c, mail){
@@ -679,13 +880,6 @@ function graphes(){
     infos:[['Réponses reçues', r], ['Refus sur réponses', pct(neg.length, r)+'%']] };
 
   const tA = pct(rep(ag).length, ag.length), tM = pct(rep(ma).length, ma.length);
-  g.source = { titre:'Cold mails / perso', court: tA===tM ? 'À égalité' : (tA>tM ? 'Cold mails devant' : 'Perso devant'), centre:all.length, sous:'envois',
-    parts:[{l:'Cold mails', v:ag.length, c:'var(--accent)', src:'agent', noms:null}, {l:'Candidatures perso', v:ma.length, c:'var(--s-ent)', src:'moi', noms:null}],
-    infos:[['Taux de réponse cold mails', `${tA}% (${rep(ag).length}/${ag.length})`], ['Taux de réponse perso', `${tM}% (${rep(ma).length}/${ma.length})`],
-      ['Entretiens via cold mails', ag.filter(c=>['Entretien planifié','Candidature acceptée'].includes(c.statut)).length],
-      ['Entretiens via perso', ma.filter(c=>['Entretien planifié','Candidature acceptée'].includes(c.statut)).length]],
-    verdict: ag.length && ma.length && tA !== tM ? (tA > tM ? `Les cold mails obtiennent ${tM ? (tA/tM).toFixed(1).replace('.0','').replace('.',',')+'×' : 'nettement'} plus de réponses.` : `Tes candidatures perso obtiennent ${tA ? (tM/tA).toFixed(1).replace('.0','').replace('.',',')+'×' : 'nettement'} plus de réponses.`) : '' };
-
   const villes = {}; all.forEach(c => { const v = String(c.ville||'').trim() || 'Non précisée'; (villes[v] = villes[v] || []).push(c); });
   const tri = Object.entries(villes).sort((a,b)=>b[1].length-a[1].length);
   const cols = ['var(--t-sky-i)','var(--t-lav-i)','var(--t-mint-i)','var(--t-peach-i)'];
@@ -698,7 +892,7 @@ function graphes(){
   if(offres.length){
     const no = s => offres.filter(o=>o.statut===s);
     g.offres = { titre:'Veille des offres', court:`${offres.length} trouvées`, centre:offres.length, sous:'offres',
-      parts:[{l:'Pas encore vues', v:no('Nouvelle').length, c:'var(--accent)', fo:'Nouvelle'}, {l:'Gardées', v:no('Intéressé').length, c:'var(--s-att)', fo:'Intéressé'}, {l:'Postulées', v:no('Postulé').length, c:'var(--s-acc)', fo:'Postulé'}, {l:'Ignorées', v:no('Ignorée').length, c:'color-mix(in srgb,var(--ink) 28%,transparent)', fo:'Ignorée'}].filter(p=>p.v),
+      parts:[{l:'Nouvelles', v:no('Nouvelle').length, c:'var(--accent)', fo:'Nouvelle'}, {l:'Gardées', v:no('Intéressé').length, c:'var(--s-att)', fo:'Intéressé'}, {l:'Postulées', v:no('Postulé').length, c:'var(--s-acc)', fo:'Postulé'}, {l:'Ignorées', v:no('Ignorée').length, c:'color-mix(in srgb,var(--ink) 28%,transparent)', fo:'Ignorée'}].filter(p=>p.v),
       infos:[['Offres transformées en candidature', pct(no('Postulé').length, offres.length)+'%'], ['Trouvées ces 7 derniers jours', offres.filter(o => { const d = parseDate(o.trouvee); return d && ecartJours(d) < 7; }).length]] };
   }
   return g;
@@ -741,8 +935,10 @@ function ouvrirGraphe(id){
   const x = graphes()[id]; if(!x) return;
   const tot = x.parts.reduce((a,p)=>a+p.v,0) || 1;
   $('#sheetBody').innerHTML = `<h2>${esc(x.titre)}</h2>
-    <div class="dbig">${donut(x.parts, `<span id="cnum">${esc(x.centre)}</span>`, x.sous, 'xl')}</div>
-    <div class="leg big">${x.parts.map((p,i) => `<button data-i="${i}" style="--c:${p.c}"><i></i><span>${esc(p.l)}</span><b>${p.v}</b><em>${pct(p.v,tot)}%</em></button>`).join('')}</div>
+    <div class="orb" id="orb"><svg class="fils" aria-hidden="true"></svg>
+      <div class="dbig">${donut(x.parts, `<span id="cnum">${esc(x.centre)}</span>`, x.sous, 'xl')}</div>
+      ${x.parts.map((p,i) => p.v ? `<button class="lab" data-i="${i}" style="--c:${p.c}"><b>${pct(p.v,tot)}%</b><span>${esc(p.l)}</span><em>${p.v}</em></button>` : '').join('')}
+    </div>
     <div class="pick" id="pick" hidden></div>
     ${x.verdict ? `<div class="verdict">${esc(x.verdict)}</div>` : ''}
     ${x.infos?.length ? `<div class="lbl">En détail</div><dl class="kv infos">${x.infos.map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
@@ -756,9 +952,10 @@ function ouvrirGraphe(id){
     num.textContent = '0' + suffixe; requestAnimationFrame(pas); setTimeout(() => { num.textContent = cible + suffixe; }, 1000);
   }
   // toucher une part : on la met en avant, avec le détail
-  body.querySelectorAll('.leg button').forEach(b => b.onclick = () => {
+  body.querySelectorAll('.lab').forEach(b => b.onclick = () => {
     const i = +b.dataset.i, p = x.parts[i], deja = b.classList.contains('on');
-    body.querySelectorAll('.leg button').forEach(o => o.classList.toggle('on', !deja && o===b));
+    body.querySelectorAll('.lab').forEach(o => { o.classList.toggle('on', !deja && o===b); o.classList.toggle('off', !deja && o!==b); });
+    body.querySelectorAll('.fils path').forEach(f => f.classList.toggle('off', !deja && f.dataset.i !== b.dataset.i));
     body.querySelectorAll('.donut .seg').forEach(s => s.classList.toggle('dim', !deja && +s.dataset.k !== i));
     body.querySelector('.donut').classList.toggle('focus', !deja);
     ctr.innerHTML = deja ? `<b>${esc(x.centre)}</b><span>${esc(x.sous)}</span>` : `<b style="color:${p.c}">${pct(p.v,tot)}%</b><span>${esc(p.l)}</span>`;
@@ -774,8 +971,55 @@ function ouvrirGraphe(id){
     pick.querySelectorAll('[data-pq]').forEach(e => e.onclick = () => { aller('cands', 'Tous', 'toutes'); recherche = e.dataset.pq; $('#q').value = recherche; render(); });
   });
   ouvrir();
+  orbite(x, tot);
   animerDonuts(body.querySelector('.dbig'), 140, 900);
 }
+
+/* Place les étiquettes autour du camembert, chacune face à sa part, reliées par un fil */
+function orbite(x, tot){
+  const orb = $('#orb'); if(!orb) return;
+  const W = orb.clientWidth || 340, D = Math.min(146, W * .4), R = D / 2, H0 = Math.max(D + 130, 280);
+  const LH = 44, GAP = 8, cote = {g:[], d:[]};
+  let pos = 0;
+  x.parts.forEach((p, i) => {
+    if(!p.v) return;
+    const len = p.v * 100 / tot, th = 2 * Math.PI * (pos + len / 2) / 100; pos += len;
+    const sx = Math.sin(th), sy = -Math.cos(th);
+    const e = {i, th, sx, sy, y: H0/2 + sy * (R + 34) - LH/2};
+    (sx > 0.02 || (Math.abs(sx) <= 0.02 && cote.d.length <= cote.g.length) ? cote.d : cote.g).push(e);
+  });
+  // équilibrer gauche / droite : on bascule les étiquettes les plus proches du haut ou du bas
+  while(Math.abs(cote.g.length - cote.d.length) > 1){
+    const [de, vers] = cote.g.length > cote.d.length ? [cote.g, cote.d] : [cote.d, cote.g];
+    de.sort((a, b) => Math.abs(a.sx) - Math.abs(b.sx)); vers.push(de.shift());
+  }
+  // écarter les étiquettes trop proches, puis recentrer la colonne
+  let H = H0;
+  for(const k of ['g','d']){
+    const L = cote[k].sort((a, b) => a.y - b.y);
+    for(let j = 1; j < L.length; j++) L[j].y = Math.max(L[j].y, L[j-1].y + LH + GAP);
+    const bas = L.length ? L[L.length-1].y + LH : 0, haut = L.length ? L[0].y : 0;
+    if(bas > H0) { const d = Math.min(bas - H0, haut); L.forEach(e => e.y -= d); }
+    if(L.length) H = Math.max(H, L[L.length-1].y + LH);
+    L.forEach(e => e.y = Math.max(0, e.y));
+  }
+  orb.style.height = H + 'px';
+  const cx = W / 2, cy = H / 2 + (H - H0) / 2 * 0, big = orb.querySelector('.dbig');
+  big.style.width = D + 'px'; big.style.left = (cx - R) + 'px'; big.style.top = (H0/2 - R) + 'px';
+  const cw = Math.min(118, cx - R - 14), fils = [];
+  for(const [k, L] of Object.entries(cote)) L.forEach((e, n) => {
+    const b = orb.querySelector(`.lab[data-i="${e.i}"]`);
+    b.style.top = e.y + 'px'; b.style.width = cw + 'px';
+    b.style[k === 'd' ? 'right' : 'left'] = '0px'; b.classList.add(k);
+    b.style.setProperty('--d', (620 + n * 60 + (k === 'd' ? 0 : 30)) + 'ms');
+    const ro = R * 18.6 / 21 + 2, ax = cx + e.sx * ro, ay = H0/2 + e.sy * ro;
+    const bx = k === 'd' ? W - cw - 3 : cw + 3, by = e.y + LH / 2, mx = k === 'd' ? Math.max(ax + 8, bx - 12) : Math.min(ax - 8, bx + 12);
+    fils.push(`<path data-i="${e.i}" style="--c:${x.parts[e.i].c};--d:${560 + n * 60}ms" d="M${ax.toFixed(1)} ${ay.toFixed(1)} L${mx.toFixed(1)} ${by.toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)}"/>`);
+  });
+  const svg = orb.querySelector('.fils');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = fils.join('');
+}
+
 
 /* ---------- réglages ---------- */
 function configHTML(premier){
@@ -815,7 +1059,7 @@ voile.onclick = fermer;
     sheet.style.transform = ''; voile.style.opacity = '';
     y0 = null; tire = false; dy = 0;
   };
-  sheet.addEventListener('touchstart', e => { if(!sheet.classList.contains('open') || e.touches.length > 1) return; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); tire = false; }, {passive:true});
+  sheet.addEventListener('touchstart', e => { if(!sheet.classList.contains('open') || e.touches.length > 1 || e.target.closest('textarea,input')) return; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); tire = false; }, {passive:true});
   sheet.addEventListener('touchmove', e => {
     if(y0 === null) return;
     dy = e.touches[0].clientY - y0;
@@ -866,7 +1110,7 @@ function charger(){
   $('#refresh').classList.add('spin');
   chargement = api({t: Date.now()}).then(j => {
     if(!j.ok) throw new Error(j.erreur || 'Réponse invalide');
-    data = j; majLe = Date.now(); store.set('data', j); store.set('majLe', majLe); erreur = ''; horsLigne = false;
+    data = j; majLe = Date.now(); store.set('data', j); store.set('majLe', majLe); erreur = ''; horsLigne = false; chargerReponses();
   }).catch(e => {
     if(data){ horsLigne = true; erreur = ''; } else erreur = 'Impossible de charger : ' + e.message;
   }).finally(() => {
@@ -934,6 +1178,7 @@ function aller(v, f, src){
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { vibre(); aller(b.dataset.v); });
 $('#q').oninput = e => { recherche = e.target.value; render(); };
+$('#fbtn').onclick = () => { vibre(); ouvrirFiltres(); };
 $('#refresh').onclick = () => { vibre(); charger(); };
 $('#settings').onclick = () => { $('#sheetBody').innerHTML = configHTML(false); bindConfig(); ouvrir(); };
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') charger(); });

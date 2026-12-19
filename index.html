@@ -130,7 +130,11 @@ main{padding:4px 14px calc(112px + var(--safe-b));transition:transform .2s}
 .day{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 6px 8px}
 .notif{border:0;width:100%;text-align:left;border-radius:22px;padding:12px 14px;display:flex;gap:12px}
 .notif p{margin:4px 0 0;font-size:14px;white-space:pre-wrap;line-height:1.4}
-.notif.unread .ttl::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:middle}
+.notif p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.notif.done{opacity:.6}
+.alerte-fiche{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:18px;background:color-mix(in srgb,var(--t-rose-i) 9%,transparent)}
+.alerte-fiche .body{flex:1;min-width:0}
+.alerte-fiche .mini{border:0;border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;background:var(--accent);color:#fff;flex:none}
 
 /* stats */
 .card{border-radius:22px;padding:15px;margin-top:12px}
@@ -424,7 +428,7 @@ function fusionnerReponses(){
 function chargerReponses(){
   return apiPost({action:'reponses'}).then(j => {
     if(!j || !j.ok) return;
-    data.reponses = j.reponses || []; fusionnerReponses(); store.set('data', data); renderTools(); render();
+    data.reponses = j.reponses || []; fusionnerReponses(); synchroAlertes(); store.set('data', data); renderTools(); render();
   }).catch(() => {});
 }
 function aRepondre(c){ return Array.isArray(c.reponses) && c.reponses.length && !c.repondu; }
@@ -459,6 +463,7 @@ function bindReponse(c, mail){
         const j = await apiPost({action:'envoyerReponse', id:c.reponseId, ligne:c.ligne, texte});
         if(!j.ok) throw new Error(j.erreur || 'Erreur');
         c.repondu = true; (data.reponses || []).forEach(r => { if(Number(r.ligne) === Number(c.ligne)) r.envoyee = 'oui'; }); store.set('data', data);
+        candidatureTraitee(c);
         fermer(); renderTools(); render(); vibre();
         toast(`Réponse envoyée à ${c.entreprise} ✓`);
       }catch(e){ b.disabled = false; b.textContent = 'Envoyer'; toast('Envoi impossible : ' + e.message); }
@@ -484,12 +489,13 @@ function majEntete(){
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===vue));
   const iv = ['accueil','offres','cands','alertes','stats'].indexOf(vue); $('#ind').style.transform = `translateX(calc(${iv} * (100% + 2px)))`;
   $('#tools').style.display = (vue==='cands'||vue==='offres') ? '' : 'none';
-  const nonLues = Math.max(0, (data?.notifications||[]).length - store.get('lues', 0));
+  const nonLues = data ? alertesATraiter().length : 0;
   const b = $('#badge'); b.hidden = !(nonLues > 0); b.textContent = nonLues;
   const nn = offresNouvelles().length, bo = $('#badgeOffres'); bo.hidden = !(nn > 0); bo.textContent = nn;
 }
 function render(anim){
   fusionnerReponses();
+  if(data){ normaliserAlertes(); synchroAlertes(); }
   majEntete();
   const main = $('#main');
   let h = erreur ? `<div class="err">${esc(erreur)}</div>` : '';
@@ -511,6 +517,7 @@ function render(anim){
   main.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => aller('cands', b.dataset.pf, 'toutes'));
   main.querySelectorAll('[data-po]').forEach(b => b.onclick = () => aller('offres', b.dataset.po));
   main.querySelectorAll('[data-n]').forEach(b => b.onclick = () => ouvrirAlerte(+b.dataset.n));
+  { const vt = main.querySelector('#voirTraitees'); if(vt) vt.onclick = () => { voirTraitees = !voirTraitees; vibre(); render(); }; }
 }
 
 /* ---------- accueil ---------- */
@@ -532,13 +539,13 @@ function accueilHTML(){
   const ent = all.filter(c=>c.statut==='Entretien planifié').length;
   const td = todos();
   const nOff = (data.offres||[]).filter(o => ['Nouvelle','Intéressé'].includes(o.statut));
-  const ns = data.notifications||[], nonLues = Math.max(0, ns.length - store.get('lues',0));
+  const ns = alertesATraiter(), nonLues = ns.length;
   const hr = new Date().getHours();
   const salut = hr < 5 ? 'Bonne nuit' : hr < 18 ? 'Bonjour' : 'Bonsoir';
   const resume = [];
   if(td.length) resume.push(`<b>${td.length}</b> chose${td.length>1?'s':''} à faire`);
   if(offresNouvelles().length) resume.push(`<b>${offresNouvelles().length}</b> nouvelle${offresNouvelles().length>1?'s':''} offre${offresNouvelles().length>1?'s':''}`);
-  if(nonLues) resume.push(`<b>${nonLues}</b> alerte${nonLues>1?'s':''} non lue${nonLues>1?'s':''}`);
+  if(nonLues) resume.push(`<b>${nonLues}</b> alerte${nonLues>1?'s':''} à traiter`);
   let h = `<div class="hello">${salut} Raphael 👋<br>${resume.length ? resume.join(' · ') : 'Tout est à jour, rien d\'urgent.'}</div>
   <div class="kpis">
     <button class="kpi g press" data-go="cands" data-src="toutes"><b>${all.length}</b><span>Candidatures</span></button>
@@ -560,7 +567,7 @@ function accueilHTML(){
     : `<div class="item g">${avIc('search','var(--t-butter-i)')}<span class="body"><span class="ttl" style="display:block">Pas de nouvelle offre</span><span class="sub" style="display:block">La veille passe chaque matin vers 7h45.</span></span></div>`;
 
   if(ns.length){
-    h += `<div class="sec-t"><h2>Dernières alertes</h2><button data-go="alertes">Tout voir</button></div><div class="list">${ns.slice(0,2).map((n,i)=>notifHTML(n,i,i<nonLues)).join('')}</div>`;
+    h += `<div class="sec-t"><h2>Alertes à traiter</h2><button data-go="alertes">Tout voir</button></div><div class="list">${ns.slice(0,2).map(n=>notifHTML(n)).join('')}</div>`;
   }
   return h;
 }
@@ -697,6 +704,7 @@ function detail(ligne){
   const mail = email(c);
   const relance = mail && !aRepondre(c) && ['Candidature envoyée','En attente','Relance'].includes(c.statut);
   $('#sheetBody').innerHTML = `<div class="shead">${avatar(c.entreprise)}<h2 class="sel">${esc(c.entreprise)}</h2></div>
+    ${bandeauAlerteHTML(c)}
     ${reponseHTML(c)}
     <div class="lbl">Statut</div>
     <div class="stgrid">${STATUTS.map(s => `<button style="--c:var(${s[1]})" class="${s[0]===c.statut?'on':''}" data-st="${esc(s[0])}">${s[2]}</button>`).join('')}</div>
@@ -711,6 +719,7 @@ function detail(ligne){
   $('#sheetBody').querySelectorAll('.stgrid button').forEach(b => b.onclick = () => statutCand(c, b.dataset.st));
   const r = $('#d-relance'); if(r) r.onclick = () => relancer(c, mail);
   bindReponse(c, mail);
+  bindBandeau(c);
   ouvrir();
 }
 function relancer(c, mail){
@@ -733,6 +742,7 @@ async function statutCand(c, statut, relance){
   try{
     const j = await api({action:'statutCandidature', ligne:c.ligne, statut, relance: relance ? 1 : ''});
     if(!j.ok) throw new Error(j.erreur||'Erreur');
+    candidatureTraitee(c); render();
   }catch(e){
     c.statut = avant; c.relance = avantRel; renderTools(); render();
     toast('Impossible d\'enregistrer : ' + e.message);
@@ -791,38 +801,134 @@ async function statutOffre(o, statut){
   }catch(e){ o.statut = avant; renderTools(); render(); toast('Impossible d\'enregistrer : ' + e.message); }
 }
 
-/* ---------- alertes ---------- */
-function notifHTML(n, i, nonLue){
-  const off = /^Offres? de stage/i.test(n.titre);
-  const ent = /entretien/i.test(n.titre + n.message);
-  const ic = off ? avIc('search','var(--t-butter-i)') : ent ? avIc('cal','var(--s-ent)') : avIc('bell','var(--t-rose-i)');
+/* ---------- alertes (v2 : renvoient vers leur offre / candidature, s'effacent une fois traitées) ----------
+   Une alerte pointe vers des « cibles » : les offres qu'elle annonce, ou les candidatures qu'elle concerne.
+   Offre traitée = son statut n'est plus « Nouvelle » (gardée, postulé, ignorée, expirée).
+   Candidature traitée = tu as changé son statut ou envoyé la réponse depuis l'app (ou, pour une info
+   « rien à faire », tu as ouvert sa fiche). Quand toutes les cibles sont traitées, l'alerte est marquée
+   « Traitée » dans le Sheet (colonne G) et quitte la liste. */
+const ALERTES_LOCAL = 'alertesEtat'; // {ligneAlerte: [lignes de candidatures traitées]} — sur ce téléphone
+let voirTraitees = false;
+const sansAccent = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function lignesAlerte(n){ return String(n.message||'').split('\n').map(s => s.trim()).filter(Boolean); }
+function estOffres(n){ return /^Offres? de stage/i.test(n.titre); }
+function candsTraitees(n){ return (store.get(ALERTES_LOCAL, {}) || {})[n.ligne] || []; }
+function noterCandTraitee(n, ligneCand){
+  const t = store.get(ALERTES_LOCAL, {}) || {};
+  t[n.ligne] = [...new Set([...(t[n.ligne] || []), ligneCand])]; store.set(ALERTES_LOCAL, t);
+}
+function oublierAlerte(n){ const t = store.get(ALERTES_LOCAL, {}) || {}; delete t[n.ligne]; store.set(ALERTES_LOCAL, t); }
+function candsParNom(nom){
+  const m = sansAccent(nom); if(!m) return [];
+  return (data.candidatures||[]).filter(c => { const e = sansAccent(c.entreprise); return e && (m.includes(e) || e.includes(m)); });
+}
+/* Cibles de l'alerte : [{o}] pour une alerte d'offres, [{c, info}] pour une alerte de candidature. */
+function cibles(n){
+  if(estOffres(n)){
+    const ls = lignesAlerte(n).map(sansAccent);
+    return (data.offres||[]).filter(o => o.poste && ls.some(l => l.includes(sansAccent(o.poste)))).map(o => ({o}));
+  }
+  const tag = sansAccent(n.action), res = new Map();
+  const ajouter = (c, info) => { const x = res.get(c.ligne); res.set(c.ligne, {c, info: x ? x.info && info : info}); };
+  lignesAlerte(n).forEach(l => {
+    const t = sansAccent(l);
+    const info = /lire|info/.test(tag) ? true : /faire|repond/.test(tag) ? false
+      : /rien a faire/.test(t) || !/(clique|confirm|passe|envoi|repond|surveill|prepar|appel|complet|rempli|avant |test|entretien|n'oublie|relance)/.test(t);
+    const nom = l.includes(' : ') ? l.split(' : ')[0] : '';
+    candsParNom(nom).forEach(c => ajouter(c, info));
+  });
+  if(!res.size) candsParNom(n.entreprise).forEach(c => ajouter(c, /rien a faire/.test(sansAccent(n.message))));
+  return [...res.values()];
+}
+function cibleTraitee(n, x){ return x.o ? x.o.statut !== 'Nouvelle' : candsTraitees(n).includes(x.c.ligne); }
+function ciblesRestantes(n){ return n.traitee ? [] : cibles(n).filter(x => !cibleTraitee(n, x)); }
+function alertesATraiter(){ return (data?.notifications||[]).filter(n => !n.traitee); }
+/* Ancien script (sans numéro de ligne) : on numérote quand même pour que l'app fonctionne. */
+function normaliserAlertes(){ (data?.notifications||[]).forEach((n, i) => { if(n.ligne == null) n.ligne = -(i + 1); }); }
+function enregistrerTraitee(n, annuler){
+  n.traitee = annuler ? '' : 'oui'; store.set('data', data);
+  if(n.ligne > 0) apiPost({action:'traiterAlerte', ligne:n.ligne, annuler: annuler ? 1 : ''}).then(j => { if(j && j.ok && !annuler) n.traitee = j.traitee; store.set('data', data); }).catch(() => {});
+}
+/* Efface toute alerte dont les cibles sont toutes traitées. */
+function synchroAlertes(){
+  if(!data) return;
+  alertesATraiter().forEach(n => { const cs = cibles(n); if(cs.length && cs.every(x => cibleTraitee(n, x))){ enregistrerTraitee(n); oublierAlerte(n); } });
+}
+/* Appelé quand tu agis sur une candidature (statut changé, réponse envoyée, fiche ouverte). */
+function candidatureTraitee(c, seulementInfos){
+  alertesATraiter().forEach(n => cibles(n).forEach(x => { if(x.c && x.c.ligne === c.ligne && (!seulementInfos || x.info)) noterCandTraitee(n, c.ligne); }));
+  synchroAlertes();
+}
+function alertesDeCand(c){ return alertesATraiter().filter(n => cibles(n).some(x => x.c && x.c.ligne === c.ligne && !x.info && !cibleTraitee(n, x))); }
+function notifHTML(n){
+  const off = estOffres(n), ent = /entretien/i.test(n.titre + n.message);
+  const ic = off ? avIc('search','var(--t-butter-i)') : ent ? avIc('cal','var(--s-ent)') : n.traitee ? avIc('check','var(--s-acc)') : avIc('bell','var(--t-rose-i)');
   const d = parseDate(n.date);
   const h = d ? d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '';
-  return `<button class="notif g press ${nonLue?'unread':''}" data-n="${i}">${ic}<span class="body">
+  return `<button class="notif g press ${n.traitee?'done':'unread'}" data-n="${n.ligne}">${ic}<span class="body">
     <span class="l1"><span class="ttl">${esc(n.titre)}</span><span class="when">${esc(d && ecartJours(d)===0 ? h : relatif(n.date))}</span></span>
     <p>${esc(n.message)}</p></span></button>`;
 }
-function alertesHTML(){
-  const ns = data.notifications||[];
-  const nonLues = Math.max(0, ns.length - store.get('lues',0));
-  setTimeout(() => { store.set('lues', ns.length); majEntete(); }, 1500);
-  if(!ns.length) return '<div class="empty"><span class="big">🔔</span>Aucune alerte pour l\'instant.<br>Les agents en ajouteront ici à chaque nouveauté.</div>';
+function listeJours(ns){
   let h = '', jourCourant = '';
-  ns.forEach((n, i) => {
+  ns = ns.slice().sort((a, b) => (parseDate(b.date) || 0) - (parseDate(a.date) || 0));
+  ns.forEach(n => {
     const d = parseDate(n.date); const lj = d ? libJour(d) : 'Plus ancien';
     if(lj !== jourCourant){ h += `<div class="day">${esc(lj)}</div>`; jourCourant = lj; }
-    h += `<div style="margin-bottom:9px">${notifHTML(n, i, i < nonLues)}</div>`;
+    h += `<div style="margin-bottom:9px">${notifHTML(n)}</div>`;
   });
   return h;
 }
-function ouvrirAlerte(i){
-  const n = (data.notifications||[])[i]; if(!n) return;
-  if(/^Offres? de stage/i.test(n.titre)) return aller('offres');
-  const nom = String(n.entreprise||'').toLowerCase();
-  const c = nom && data.candidatures.find(c => nom.includes(String(c.entreprise).toLowerCase()) || String(c.entreprise).toLowerCase().includes(nom));
-  if(c) return detail(c.ligne);
-  $('#sheetBody').innerHTML = `<h2>${esc(n.titre)}</h2><div class="hint">${esc(n.date)}</div><p class="sel" style="white-space:pre-wrap;font-size:15px">${esc(n.message)}</p><button class="btn sec" onclick="fermer()">Fermer</button>`;
+function alertesHTML(){
+  synchroAlertes();
+  const ns = alertesATraiter(), faites = (data.notifications||[]).filter(n => n.traitee);
+  let h = ns.length ? listeJours(ns)
+    : '<div class="empty"><span class="big">✅</span>Tout est traité.<br>Les agents ajouteront ici chaque nouveauté.</div>';
+  if(faites.length){
+    h += `<button class="btn sec" id="voirTraitees" style="margin-top:14px">${voirTraitees ? 'Masquer' : 'Voir'} les alertes traitées (${faites.length})</button>`;
+    if(voirTraitees) h += `<div class="traitees">${listeJours(faites)}</div>`;
+  }
+  return h;
+}
+function ouvrirCible(n, x){
+  if(x.o) return detailOffre(x.o.ligne);
+  detail(x.c.ligne);
+  if(x.info){ noterCandTraitee(n, x.c.ligne); synchroAlertes(); render(); }
+}
+function ouvrirAlerte(ligne){
+  const n = (data.notifications||[]).find(x => x.ligne === ligne); if(!n) return;
+  vibre();
+  const reste = n.traitee ? cibles(n) : ciblesRestantes(n);
+  if(reste.length === 1) return ouvrirCible(n, reste[0]);
+  if(reste.length > 1){ // plusieurs offres ou candidatures : on te laisse choisir laquelle ouvrir
+    $('#sheetBody').innerHTML = `<h2>${esc(n.titre)}</h2><div class="list" style="margin-top:14px">${reste.map((x, k) => x.o
+      ? `<button class="item g press" data-k="${k}">${avatar(x.o.entreprise)}<span class="body"><span class="ttl" style="display:block">${esc(x.o.poste)}</span><span class="sub" style="display:block">${esc([x.o.entreprise, x.o.ville].filter(Boolean).join(' · '))}</span></span><span class="chev">›</span></button>`
+      : `<button class="item g press" data-k="${k}">${avatar(x.c.entreprise)}<span class="body"><span class="ttl" style="display:block">${esc(x.c.entreprise)}</span><span class="sub" style="display:block">${esc(x.c.poste || x.c.statut)}</span></span><span class="chev">›</span></button>`).join('')}</div>
+      <button class="btn sec" onclick="fermer()">Fermer</button>`;
+    $('#sheetBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => ouvrirCible(n, reste[+b.dataset.k]));
+    return ouvrir();
+  }
+  // rien à quoi la relier : on affiche le message, et l'ouvrir suffit à la traiter
+  $('#sheetBody').innerHTML = `<h2>${esc(n.titre)}</h2><div class="hint">${esc(n.date)}</div><p class="sel" style="white-space:pre-wrap;font-size:15px">${esc(n.message)}</p>
+    ${n.traitee ? `<button class="btn sec" id="remettre">Remettre dans les alertes</button>` : ''}<button class="btn sec" onclick="fermer()">Fermer</button>`;
+  const rb = $('#remettre'); if(rb) rb.onclick = () => { oublierAlerte(n); enregistrerTraitee(n, true); fermer(); render(); toast('Remise dans les alertes'); };
   ouvrir();
+  if(!n.traitee){ enregistrerTraitee(n); render(); }
+}
+/* Bandeau dans la fiche candidature : l'alerte en attente, avec « C'est fait » pour une action hors de l'app. */
+function bandeauAlerteHTML(c){
+  const ns = alertesDeCand(c); if(!ns.length) return '';
+  return ns.map(n => `<div class="alerte-fiche">${avIc('bell','var(--t-rose-i)')}<span class="body"><span class="ttl" style="display:block">${esc(n.titre)}</span>
+    <span class="sub" style="display:block;white-space:normal">${esc(lignesAlerte(n).find(l => sansAccent(l).includes(sansAccent(c.entreprise))) || n.message)}</span></span>
+    <button class="mini" data-fait="${n.ligne}">C'est fait</button></div>`).join('');
+}
+function bindBandeau(c){
+  $('#sheetBody').querySelectorAll('[data-fait]').forEach(b => b.onclick = () => {
+    const n = (data.notifications||[]).find(x => x.ligne === +b.dataset.fait); if(!n) return;
+    noterCandTraitee(n, c.ligne); synchroAlertes(); vibre();
+    b.closest('.alerte-fiche').remove(); render();
+    toast('Alerte traitée ✓', () => { const t = store.get(ALERTES_LOCAL, {}) || {}; t[n.ligne] = (t[n.ligne]||[]).filter(l => l !== c.ligne); store.set(ALERTES_LOCAL, t); if(n.traitee) enregistrerTraitee(n, true); render(); });
+  });
 }
 
 /* ---------- statistiques ---------- */
